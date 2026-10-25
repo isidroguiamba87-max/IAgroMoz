@@ -81,8 +81,9 @@ export default defineConfig({
     port: 3000,
     open: true,
     proxy: {
-      '/api': { target: 'https://api.iagromoz.com', changeOrigin: true },
-      '/media': { target: 'https://api.iagromoz.com', changeOrigin: true },
+      // API_PROXY_TARGET permite apontar o dev server para um backend de teste
+      '/api': { target: process.env.API_PROXY_TARGET || 'https://api.iagromoz.com', changeOrigin: true },
+      '/media': { target: process.env.API_PROXY_TARGET || 'https://api.iagromoz.com', changeOrigin: true },
     },
   },
   test: {
