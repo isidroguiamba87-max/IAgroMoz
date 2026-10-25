@@ -10,7 +10,6 @@ import { normTx, extractApiErrorMessage } from '../utils/normalizers'
 function SellerDashboardSales() {
   const navigate = useNavigate()
   const [transactions, setTransactions] = useState([])
-  const [payments, setPayments] = useState([])
   const [loading, setLoading] = useState(true)
   const [actionLoading, setActionLoading] = useState(null)
   const [cancelTarget, setCancelTarget] = useState(null)
@@ -27,12 +26,10 @@ function SellerDashboardSales() {
     setLoading(true)
     setError('')
     try {
-      const [txData, pyData] = await Promise.all([api.getTransactions({ role: 'seller' }), api.getPayments().catch(() => [])])
+      const txData = await api.getTransactions({ role: 'seller' })
       const list = Array.isArray(txData) ? txData : txData.results || []
-      const pyList = Array.isArray(pyData) ? pyData : pyData.results || []
       const normalized = list.map(normTx)
       setTransactions(normalized)
-      setPayments(pyList)
     } catch (err) {
       setError('Não foi possível carregar as vendas.')
     } finally {
@@ -103,8 +100,6 @@ function SellerDashboardSales() {
     }
   }
 
-  const getPayment = (tx) => payments.find(p => String(p.transaction || p.transaction_id) === String(tx.id))
-
   if (loading) {
     return <div className="rounded-3xl bg-white border border-gray-100 shadow-sm p-6">Carregando vendas...</div>
   }
@@ -154,9 +149,6 @@ function SellerDashboardSales() {
               onConclude={handleConclude}
               onCancelRequest={setCancelTarget}
               onRejectRequest={setRejectTarget}
-              onPay={() => {} }
-              payment={getPayment(tx)}
-              onVerifyPayment={() => {} }
               onViewDetails={(txId) => navigate(`/transactions/${txId}`)}
             />
           ))}

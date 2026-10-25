@@ -866,33 +866,6 @@ class APIService {
     return this.get(`/marketplace/reservations/${transactionId}/chat/`)
   }
 
-  // ─── Pagamentos ──────────────────────────────────────────────────────────────
-
-  // POST /payments/initiate/  { transaction_id, method, provider, phone_number }
-  initiatePayment(transactionId, method, provider = 'MOCK', phoneNumber) {
-    return this.post('/payments/initiate/', {
-      transaction_id: transactionId,
-      method,
-      provider,
-      phone_number: phoneNumber,
-    })
-  }
-
-  // GET /payments/
-  getPayments() {
-    return this.get('/payments/')
-  }
-
-  // GET /payments/{uuid}/
-  getPaymentDetail(uuid) {
-    return this.get(`/payments/${uuid}/`)
-  }
-
-  // POST /payments/{uuid}/verify/
-  verifyPayment(uuid) {
-    return this.post(`/payments/${uuid}/verify/`)
-  }
-
   // ─── Upgrade para Produtor ───────────────────────────────────────────────────
 
   // POST /users/upgrade-to-producer/  { contact, farm_address }
