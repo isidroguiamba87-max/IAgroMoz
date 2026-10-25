@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { isCacheableApiRequest } from './pwaCacheRules.js'
 
 export default defineConfig({
   plugins: [
@@ -44,7 +45,7 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/api\.iagromoz\.com\/api\/.*/i,
+            urlPattern: isCacheableApiRequest,
             handler: 'NetworkFirst',
             options: {
               cacheName: 'api-cache',
