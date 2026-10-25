@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { lazy, Suspense, useMemo } from 'react'
 import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import AdminOverview from './AdminOverview'
 import AdminUsers from './AdminUsers'
@@ -9,6 +9,9 @@ import AdminTransactions from './AdminTransactions'
 import AdminMetrics from './AdminMetrics'
 import AdminAudit from './AdminAudit'
 import AdminSettings from './AdminSettings'
+import { FEATURE_PLANOS } from '../../config/features'
+
+const AdminBilling = FEATURE_PLANOS ? lazy(() => import('./AdminBilling')) : null
 
 const MENU_ITEMS = [
   { to: 'overview', label: 'Dashboard', icon: 'bi-grid-fill' },
@@ -19,6 +22,7 @@ const MENU_ITEMS = [
   { to: 'transactions', label: 'Transações', icon: 'bi-credit-card-fill' },
   { to: 'metrics', label: 'Relatórios / Métricas', icon: 'bi-bar-chart-fill' },
   { to: 'audit', label: 'Audit Logs', icon: 'bi-shield-check' },
+  ...(FEATURE_PLANOS ? [{ to: 'billing', label: 'Planos e pagamentos', icon: 'bi-wallet2' }] : []),
   { to: 'settings', label: 'Configurações', icon: 'bi-gear-fill' },
 ]
 
@@ -98,6 +102,7 @@ function AdminPanel() {
             <Route path="metrics" element={<AdminMetrics />} />
             <Route path="audit" element={<AdminAudit />} />
             <Route path="settings" element={<AdminSettings />} />
+            {AdminBilling && <Route path="billing" element={<Suspense fallback={<p className="text-sm text-gray-500">A carregar…</p>}><AdminBilling /></Suspense>} />}
             <Route path="*" element={<div className="rounded-3xl border border-dashed border-gray-300 bg-white p-10 text-center text-gray-500">Secção não encontrada.</div>} />
           </Routes>
         </main>

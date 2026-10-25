@@ -1,6 +1,8 @@
 // Serviço de API para React — IAgroMOZ
 // ⚠️  Para mudar o servidor, edite APENAS: react-app/src/config/api.js
 import { API_BASE as API_BASE_URL } from '../config/api';
+import { FEATURE_PLANOS } from '../config/features';
+import { parsePlanLimit } from '../utils/planLimit';
 
 // Decodifica payload JWT sem verificar assinatura (só para ler exp)
 function _jwtExp(token) {
@@ -30,7 +32,7 @@ class APIService {
   // garantindo que o retry usa o token novo e não o antigo.
   _buildConfig(options) {
     const isFormData = options.body instanceof FormData;
-    const { headers: optHeaders = {}, ...rest } = options;
+    const { headers: optHeaders = {}, quiet: _quiet, ...rest } = options;
     const { Authorization: _drop, ...safeHeaders } = optHeaders;
     return {
       ...rest,
@@ -130,7 +132,8 @@ class APIService {
         err.message.includes('net::ERR_') ||
         err.message.includes('Network request failed')
       )
-      if (isNetworkFailure) {
+      // quiet: pedidos de fundo (estado do plano, polling de pagamento) não abrem o popup
+      if (isNetworkFailure && !options.quiet) {
         window.dispatchEvent(new CustomEvent('network-error', {
           detail: 'Não foi possível contactar o servidor. O servidor pode estar a iniciar após inatividade — aguarda 30 segundos e tenta novamente.'
         }))
@@ -191,13 +194,23 @@ class APIService {
     let data = null;
     try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
     if (!response.ok) {
-      if (response.status === 403) {
-        const message = data?.detail || data?.message || 'Acesso negado. Você não tem permissão para esta ação.'
+      // Erros de negócio do billing vêm como { error: { code, message, fields } }
+      const apiError = data?.error && typeof data.error === 'object' ? data.error : null
+      const isBilling = (response.url || '').includes('/api/billing/')
+      const planLimit = FEATURE_PLANOS && response.status === 403 ? parsePlanLimit(data) : null
+      if (planLimit) {
+        // Limite do plano: janela própria (PlanLimitModal), nunca o toast genérico
+        window.dispatchEvent(new CustomEvent('plan-limit', { detail: planLimit }))
+      } else if (response.status === 403 && !isBilling) {
+        const message = apiError?.message || data?.detail || data?.message || 'Acesso negado. Você não tem permissão para esta ação.'
         window.dispatchEvent(new CustomEvent('api-forbidden', { detail: { status: 403, message } }))
       }
       throw {
         status: response.status,
-        message: data?.detail || data?.message || `Erro ${response.status}`,
+        message: apiError?.message || data?.detail || data?.message || `Erro ${response.status}`,
+        code: planLimit?.code || apiError?.code || null,
+        fields: apiError?.fields || null,
+        planLimit,
         data,
       };
     }
@@ -864,6 +877,148 @@ class APIService {
   // GET /marketplace/reservations/{transaction_id}/chat/ — obtém o chat da reserva
   getReservationChat(transactionId) {
     return this.get(`/marketplace/reservations/${transactionId}/chat/`)
+  }
+
+  // ─── Planos e pagamentos (/api/billing) ────────────────────────────────────
+  // Tudo devolve 404 enquanto NIVEIS_ATIVOS=off no servidor.
+
+  _clean(params = {}) {
+    return Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ''))
+  }
+
+  getBillingSubscription() {
+    return this.request('/billing/me/subscription/', { method: 'GET', quiet: true })
+  }
+
+  getPlans(params = {}) {
+    return this.get('/billing/plans/', this._clean(params))
+  }
+
+  getQuote(params) {
+    return this.get('/billing/quote/', this._clean(params))
+  }
+
+  getUserTypes(profile) {
+    return this.get('/billing/user-types/', this._clean({ profile }))
+  }
+
+  startTrial(organization = null) {
+    return this.post('/billing/trials/', organization ? { organization } : {})
+  }
+
+  getOrders(page = 1) {
+    return this.get('/billing/orders/', { page })
+  }
+
+  getOrder(reference, { quiet = false } = {}) {
+    return this.request(`/billing/orders/${encodeURIComponent(reference)}/`, { method: 'GET', quiet })
+  }
+
+  // idempotencyKey: gerada uma vez por clique e reutilizada nas repetições
+  createOrder(data, idempotencyKey) {
+    return this.request('/billing/orders/', {
+      method: 'POST',
+      body: JSON.stringify(data),
+      headers: { 'Idempotency-Key': idempotencyKey },
+    })
+  }
+
+  cancelOrder(reference) {
+    return this.post(`/billing/orders/${encodeURIComponent(reference)}/cancel/`)
+  }
+
+  getManualInstructions(reference) {
+    return this.get(`/billing/orders/${encodeURIComponent(reference)}/manual-instructions/`)
+  }
+
+  uploadProof(reference, { file, transactionId, declaredAmount, payerPhone }) {
+    const form = new FormData()
+    form.append('file', file)
+    form.append('transaction_id', transactionId)
+    if (declaredAmount) form.append('declared_amount', declaredAmount)
+    if (payerPhone) form.append('payer_phone', payerPhone)
+    return this.request(`/billing/orders/${encodeURIComponent(reference)}/proof/`, { method: 'POST', body: form })
+  }
+
+  payOrderMpesa(reference, msisdn, idempotencyKey) {
+    return this.request(`/billing/orders/${encodeURIComponent(reference)}/pay/`, {
+      method: 'POST',
+      body: JSON.stringify({ method: 'MPESA', msisdn }),
+      headers: { 'Idempotency-Key': idempotencyKey },
+    })
+  }
+
+  getPaymentStatus(paymentReference) {
+    return this.request(`/billing/payments/${encodeURIComponent(paymentReference)}/`, { method: 'GET', quiet: true })
+  }
+
+  getOrganizations() {
+    return this.get('/billing/organizations/')
+  }
+
+  createOrganization(data) {
+    return this.post('/billing/organizations/', data)
+  }
+
+  // ─── Admin: planos e pagamentos ─────────────────────────────────────────────
+
+  getAdminProofs(params = {}) {
+    return this.get('/billing/admin/proofs/', this._clean(params))
+  }
+
+  getAdminProof(id) {
+    return this.get(`/billing/admin/proofs/${id}/`)
+  }
+
+  // Ficheiro do comprovativo: sem URL público, vem com o token e devolve um Blob
+  async getAdminProofFile(id) {
+    const url = `${this.baseURL}/billing/admin/proofs/${id}/file/`
+    let res = await fetch(url, { headers: this.getAuthHeaders(), cache: 'no-store' })
+    if (res.status === 401 && await this._refreshOnce()) {
+      res = await fetch(url, { headers: this.getAuthHeaders(), cache: 'no-store' })
+    }
+    if (!res.ok) throw { status: res.status, message: 'Não foi possível abrir o comprovativo.' }
+    return res.blob()
+  }
+
+  approveProof(id, amountReceived) {
+    return this.post(`/billing/admin/proofs/${id}/approve/`, { amount_received: amountReceived })
+  }
+
+  rejectProof(id, reason) {
+    return this.post(`/billing/admin/proofs/${id}/reject/`, { reason })
+  }
+
+  getAdminBillingPayments(params = {}) {
+    return this.get('/billing/admin/payments/', this._clean(params))
+  }
+
+  resolveAdminPayment(reference, data) {
+    return this.post(`/billing/admin/payments/${encodeURIComponent(reference)}/resolve/`, data)
+  }
+
+  getAdminOrganizations(params = {}) {
+    return this.get('/billing/admin/organizations/', this._clean(params))
+  }
+
+  approveOrganization(id) {
+    return this.post(`/billing/admin/organizations/${id}/approve/`)
+  }
+
+  rejectOrganization(id, reason) {
+    return this.post(`/billing/admin/organizations/${id}/reject/`, { reason })
+  }
+
+  getAdminBillingOrders(params = {}) {
+    return this.get('/billing/admin/orders/', this._clean(params))
+  }
+
+  getReconciliation() {
+    return this.get('/billing/admin/reconciliation/')
+  }
+
+  applyReconciliation() {
+    return this.post('/billing/admin/reconciliation/')
   }
 
   // ─── Upgrade para Produtor ───────────────────────────────────────────────────
