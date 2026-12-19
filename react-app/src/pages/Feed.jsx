@@ -250,7 +250,8 @@ function Feed() {
           tipo_cultura: p.tipo_cultura || p.crop_type || p.categoria_label || null,
           in_market: Boolean(p.produto || p.product || p.produto_id || p.product_id || p.marketplace_product_id || p.em_mercado || p.is_market),
           linked_products: Array.isArray(p.linked_products) ? p.linked_products : [],
-          answers_count: Array.isArray(p.comments) ? p.comments.length : (p.answers_count || 0),
+          // A lista do feed traz só a contagem (comments_count); os comentários vêm no detalhe.
+          answers_count: p.comments_count ?? (Array.isArray(p.comments) ? p.comments.length : (p.answers_count || 0)),
           likes_count: p.total_likes ?? p.likes_count ?? 0,
           gostou: p.gostou === true,
           image: resolveMediaUrl(p.imagem || p.image),
