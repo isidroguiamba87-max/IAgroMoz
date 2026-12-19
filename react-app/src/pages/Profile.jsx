@@ -107,7 +107,6 @@ function Profile() {
   })
   const [psLoading, setPsLoading] = useState(false)
   const [psError, setPsError] = useState('')
-  const [upgradeReq, setUpgradeReq] = useState(null)
   const [upgradeLoading, setUpgradeLoading] = useState(false)
   const [upgradeContact, setUpgradeContact] = useState('')
   const [upgradeFarmAddress, setUpgradeFarmAddress] = useState('')
@@ -201,21 +200,6 @@ function Profile() {
       if (!prod && !sell) {
         setProducerProfile(null)
         setSellerProfile(null)
-      }
-      // Só carregar o estado do pedido de upgrade para utilizadores normais
-      if (role !== 'PRODUCER' && role !== 'SELLER') {
-        if (localRole !== 'PRODUCER' && localRole !== 'SELLER') {
-          try {
-            const st = await api.getUpgradeStatus()
-            setUpgradeReq(st || null)
-          } catch (_) {
-            setUpgradeReq(null)
-          }
-        } else {
-          setUpgradeReq(null)
-        }
-      } else {
-        setUpgradeReq(null)
       }
     } catch (err) {
       setPsError('Erro ao carregar perfis complementares')
@@ -1106,15 +1090,7 @@ function Profile() {
                 <h2 className="font-bold text-gray-800">Mudar de perfil</h2>
               </div>
 
-              {upgradeReq?.status === 'PENDING' ? (
-                <div className="text-center py-6">
-                  <div className="w-14 h-14 rounded-full bg-blue-100 flex items-center justify-center mx-auto mb-3">
-                    <i className="bi bi-hourglass-split text-blue-600 text-2xl"></i>
-                  </div>
-                  <h3 className="font-bold text-gray-800 mb-1">Pedido pendente</h3>
-                  <p className="text-gray-500 text-sm">Já enviaste um pedido de upgrade. Aguarda a aprovação do administrador.</p>
-                </div>
-              ) : !upgradeRoleChoice ? (
+              {!upgradeRoleChoice ? (
                 <div className="space-y-3">
                   <p className="text-gray-500 text-sm mb-2">Que tipo de conta queres?</p>
                   <button onClick={() => setUpgradeRoleChoice('producer')}
