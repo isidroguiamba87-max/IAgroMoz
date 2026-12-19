@@ -113,6 +113,20 @@ export function Table({ cols, rows, loading, empty = 'Sem dados.' }) {
   )
 }
 
+// Navegação das listas paginadas do backend ({count, next, previous, results}).
+export function Pager({ data, page, onPage }) {
+  if (!data || (!data.next && !data.previous)) return null
+  return (
+    <div className="flex items-center justify-between gap-2 px-4 py-3 text-sm border-t border-gray-100">
+      <span className="text-gray-500">{data.count} no total · página {page}</span>
+      <div className="flex gap-2">
+        <button disabled={!data.previous} onClick={() => onPage(page - 1)} className="rounded-2xl border border-gray-200 px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40">Anterior</button>
+        <button disabled={!data.next} onClick={() => onPage(page + 1)} className="rounded-2xl border border-gray-200 px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40">Seguinte</button>
+      </div>
+    </div>
+  )
+}
+
 export function SectionHeader({ title, subtitle }) {
   return (
     <div className="flex flex-col gap-1">

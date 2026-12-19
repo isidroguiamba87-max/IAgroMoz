@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import api from '../../services/api'
-import { Badge, SectionHeader, Table } from './AdminComponents'
+import { Badge, SectionHeader, Table, Pager } from './AdminComponents'
 
 function AdminUsers() {
   const [users, setUsers] = useState([])
+  const [page, setPage] = useState(1)
+  const [pageInfo, setPageInfo] = useState(null)
   const [loading, setLoading] = useState(true)
   const [roleFilter, setRoleFilter] = useState('')
   const [activeFilter, setActiveFilter] = useState('')
@@ -15,17 +17,19 @@ function AdminUsers() {
     setMessage('')
     try {
       const params = {}
+      params.page = page
       if (roleFilter) params.role = roleFilter
       if (activeFilter !== '') params.is_active = activeFilter
       const data = await api.getAdminUsers(params)
       setUsers(Array.isArray(data) ? data : data.results || [])
+      setPageInfo(Array.isArray(data) ? null : data)
     } catch (err) {
       setUsers([])
       setMessage(err?.message || 'Não foi possível carregar utilizadores.')
     } finally {
       setLoading(false)
     }
-  }, [roleFilter, activeFilter])
+  }, [roleFilter, activeFilter, page])
 
   useEffect(() => { load() }, [load])
 
@@ -53,14 +57,14 @@ function AdminUsers() {
       <SectionHeader title="Utilizadores" subtitle="Gerencie utilizadores, filtros e ações administrativas de conta." />
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <select value={roleFilter} onChange={e => setRoleFilter(e.target.value)} className="rounded-3xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700">
+        <select value={roleFilter} onChange={e => { setRoleFilter(e.target.value); setPage(1) }} className="rounded-3xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700">
           <option value="">Todos os cargos</option>
           <option value="NORMAL">Normal</option>
           <option value="PRODUCER">Produtor</option>
           <option value="SELLER">Vendedor</option>
           <option value="ADMIN">Admin</option>
         </select>
-        <select value={activeFilter} onChange={e => setActiveFilter(e.target.value)} className="rounded-3xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700">
+        <select value={activeFilter} onChange={e => { setActiveFilter(e.target.value); setPage(1) }} className="rounded-3xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700">
           <option value="">Todos os estados</option>
           <option value="true">Activos</option>
           <option value="false">Inactivos</option>
@@ -95,6 +99,7 @@ function AdminUsers() {
           ]}
           rows={users}
         />
+        <Pager data={pageInfo} page={page} onPage={setPage} />
       </div>
     </div>
   )

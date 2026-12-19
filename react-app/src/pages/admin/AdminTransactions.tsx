@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import api from '../../services/api'
-import { SectionHeader, Table, Badge } from './AdminComponents'
+import { SectionHeader, Table, Badge, Pager } from './AdminComponents'
 
 function AdminTransactions() {
   const [transactions, setTransactions] = useState([])
+  const [page, setPage] = useState(1)
+  const [pageInfo, setPageInfo] = useState(null)
   const [loading, setLoading] = useState(true)
   const [status, setStatus] = useState('')
   const [message, setMessage] = useState('')
@@ -13,16 +15,18 @@ function AdminTransactions() {
     setMessage('')
     try {
       const params = {}
+      params.page = page
       if (status) params.status = status
       const data = await api.getAdminTransactions(params)
       setTransactions(Array.isArray(data) ? data : data.results || [])
+      setPageInfo(Array.isArray(data) ? null : data)
     } catch (err) {
       setTransactions([])
       setMessage(err?.message || 'Erro ao carregar transações.')
     } finally {
       setLoading(false)
     }
-  }, [status])
+  }, [status, page])
 
   useEffect(() => { load() }, [load])
 
@@ -31,7 +35,7 @@ function AdminTransactions() {
       <SectionHeader title="Transações" subtitle="Analise o fluxo de compra/venda e filtre por estados de transações." />
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <select value={status} onChange={e => setStatus(e.target.value)} className="rounded-3xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700">
+        <select value={status} onChange={e => { setStatus(e.target.value); setPage(1) }} className="rounded-3xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700">
           <option value="">Todos os estados</option>
           <option value="RESERVED">Reservado</option>
           <option value="AWAITING_CONFIRMATION">Aguardando confirmação</option>
@@ -60,6 +64,7 @@ function AdminTransactions() {
           ]}
           rows={transactions}
         />
+        <Pager data={pageInfo} page={page} onPage={setPage} />
       </div>
     </div>
   )

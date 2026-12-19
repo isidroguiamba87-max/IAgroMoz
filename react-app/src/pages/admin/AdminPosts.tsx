@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import api from '../../services/api'
-import { SectionHeader, Table } from './AdminComponents'
+import { SectionHeader, Table, Pager } from './AdminComponents'
 
 function AdminPosts() {
   const [posts, setPosts] = useState([])
+  const [page, setPage] = useState(1)
+  const [pageInfo, setPageInfo] = useState(null)
   const [loading, setLoading] = useState(true)
   const [category, setCategory] = useState('')
   const [message, setMessage] = useState('')
@@ -14,16 +16,18 @@ function AdminPosts() {
     setMessage('')
     try {
       const params = {}
+      params.page = page
       if (category) params.category = category
       const data = await api.getAdminPosts(params)
       setPosts(Array.isArray(data) ? data : data.results || [])
+      setPageInfo(Array.isArray(data) ? null : data)
     } catch (err) {
       setPosts([])
       setMessage(err?.message || 'Erro ao carregar publicações.')
     } finally {
       setLoading(false)
     }
-  }, [category])
+  }, [category, page])
 
   useEffect(() => { load() }, [load])
 
@@ -47,7 +51,7 @@ function AdminPosts() {
       <SectionHeader title="Feed & Conteúdo" subtitle="Revise e remova conteúdos públicos de posts potencialmente problemáticos." />
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <select value={category} onChange={e => setCategory(e.target.value)} className="rounded-3xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700">
+        <select value={category} onChange={e => { setCategory(e.target.value); setPage(1) }} className="rounded-3xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700">
           <option value="">Todas as categorias</option>
           <option value="AGRICULTURE">Agricultura</option>
           <option value="LIVESTOCK">Pecuária</option>
@@ -73,6 +77,7 @@ function AdminPosts() {
           ]}
           rows={posts}
         />
+        <Pager data={pageInfo} page={page} onPage={setPage} />
       </div>
     </div>
   )

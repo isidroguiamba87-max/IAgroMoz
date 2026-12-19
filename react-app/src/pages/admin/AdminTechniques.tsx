@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import api from '../../services/api'
-import { Badge, SectionHeader, Table } from './AdminComponents'
+import { Badge, SectionHeader, Table, Pager } from './AdminComponents'
 
 function AdminTechniques() {
   const [techniques, setTechniques] = useState([])
+  const [page, setPage] = useState(1)
+  const [pageInfo, setPageInfo] = useState(null)
   const [loading, setLoading] = useState(true)
   const [status, setStatus] = useState('')
   const [message, setMessage] = useState('')
@@ -14,16 +16,18 @@ function AdminTechniques() {
     setMessage('')
     try {
       const params = {}
+      params.page = page
       if (status) params.status = status
       const data = await api.getAdminTechniques(params)
       setTechniques(Array.isArray(data) ? data : data.results || [])
+      setPageInfo(Array.isArray(data) ? null : data)
     } catch (err) {
       setTechniques([])
       setMessage(err?.message || 'Erro ao carregar técnicas.')
     } finally {
       setLoading(false)
     }
-  }, [status])
+  }, [status, page])
 
   useEffect(() => { load() }, [load])
 
@@ -51,7 +55,7 @@ function AdminTechniques() {
       <SectionHeader title="Técnicas Agrícolas" subtitle="Analise e modere técnicas enviadas pelos utilizadores." />
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <select value={status} onChange={e => setStatus(e.target.value)} className="rounded-3xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700">
+        <select value={status} onChange={e => { setStatus(e.target.value); setPage(1) }} className="rounded-3xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700">
           <option value="">Todos os estados</option>
           <option value="PENDING_VALIDATION">Pendente</option>
           <option value="VALIDATED">Validada</option>
@@ -85,6 +89,7 @@ function AdminTechniques() {
           ]}
           rows={techniques}
         />
+        <Pager data={pageInfo} page={page} onPage={setPage} />
       </div>
     </div>
   )

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import api from '../../services/api'
-import { SectionHeader, Table } from './AdminComponents'
+import { SectionHeader, Table, Pager } from './AdminComponents'
 import { resolveProductPhoto } from '../../utils/normalizers'
 
 function AdminProducts() {
   const [products, setProducts] = useState([])
+  const [page, setPage] = useState(1)
+  const [pageInfo, setPageInfo] = useState(null)
   const [loading, setLoading] = useState(true)
   const [category, setCategory] = useState('')
   const [message, setMessage] = useState('')
@@ -15,16 +17,18 @@ function AdminProducts() {
     setMessage('')
     try {
       const params = {}
+      params.page = page
       if (category) params.category = category
       const data = await api.getAdminProducts(params)
       setProducts(Array.isArray(data) ? data : data.results || [])
+      setPageInfo(Array.isArray(data) ? null : data)
     } catch (err) {
       setProducts([])
       setMessage(err?.message || 'Erro ao carregar produtos.')
     } finally {
       setLoading(false)
     }
-  }, [category])
+  }, [category, page])
 
   useEffect(() => { load() }, [load])
 
@@ -48,7 +52,7 @@ function AdminProducts() {
       <SectionHeader title="Mercado (Produtos)" subtitle="Navegue pelos produtos do mercado e remova conteúdo inadequado ou ilegal." />
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <select value={category} onChange={e => setCategory(e.target.value)} className="rounded-3xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700">
+        <select value={category} onChange={e => { setCategory(e.target.value); setPage(1) }} className="rounded-3xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700">
           <option value="">Todas as categorias</option>
           <option value="AGRICULTURE">Agricultura</option>
           <option value="LIVESTOCK">Pecuária</option>
@@ -75,6 +79,7 @@ function AdminProducts() {
           ]}
           rows={products}
         />
+        <Pager data={pageInfo} page={page} onPage={setPage} />
       </div>
     </div>
   )
