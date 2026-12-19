@@ -1152,22 +1152,32 @@ class APIService {
     return this.get('/chat/messages/', { session_id: sessionId });
   }
 
-  sendChatMessage(message, sessionId = null, photo = null) {
-    if (photo) {
-      const formData = new FormData();
-      formData.append('message', message);
-      if (sessionId) formData.append('session_id', sessionId);
-      formData.append('photo', photo);
-      return this.request('/chat/messages/', {
-        method: 'POST',
-        body: formData,
-        headers: { ...this.getAuthHeaders() }
-      });
-    } else {
-      const data = { message };
-      if (sessionId) data.session_id = sessionId;
-      return this.post('/chat/messages/', data);
-    }
+  sendChatMessage(message, sessionId = null) {
+    const data = { message };
+    if (sessionId) data.session_id = sessionId;
+    return this.post('/chat/messages/', data);
+  }
+
+  // ─── Diagnóstico por foto (Chat IA) ──────────────────────────────────────────
+  // GET  /chat/diagnose/  → { remaining, period: {limit, used, resets_at}, day: {...},
+  //                           available_at, period_hours, unlimited }
+  getPhotoDiagnosisQuota() {
+    return this.get('/chat/diagnose/');
+  }
+
+  // POST /chat/diagnose/  multipart { image, note?, session_id? }
+  //   → { messages: [pergunta, resposta], quota, repeated? }
+  //   429 quando acabou o limite do período (10 h) ou do dia
+  sendPhotoDiagnosis(image, note = '', sessionId = null) {
+    const formData = new FormData();
+    formData.append('image', image);
+    if (note) formData.append('note', note);
+    if (sessionId) formData.append('session_id', sessionId);
+    return this.request('/chat/diagnose/', {
+      method: 'POST',
+      body: formData,
+      headers: { ...this.getAuthHeaders() }
+    });
   }
 
   // ─── Notificações ────────────────────────────────────────────────────────────
