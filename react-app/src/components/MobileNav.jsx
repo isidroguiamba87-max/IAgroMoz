@@ -1,10 +1,12 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import { getDashboardPath } from '../utils/dashboardPaths'
+import { useAuth } from '../context/AuthContext'
 
 function MobileNav() {
   const location = useLocation()
   const navigate = useNavigate()
+  const { requireAuth } = useAuth()
   const [userRole, setUserRole] = useState('user')
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -84,7 +86,9 @@ function MobileNav() {
     }
 
     if (currentPath.includes('/feed')) {
-      alert('Apenas produtores podem publicar no Feed. Upgrade para produtor para aceder a esta funcionalidade.')
+      // Qualquer conta publica no Feed; o visitante passa pelo pedido de login.
+      if (!requireAuth(() => navigate('/create-post'), 'Entra na tua conta para publicar no Feed.')) return
+      navigate('/create-post')
     } else if (currentPath.includes('/marketplace')) {
       alert('Apenas produtores podem publicar no Mercado. Upgrade para produtor para aceder a esta funcionalidade.')
     } else if (currentPath.includes('/recommendations') || currentPath.includes('/techniques')) {

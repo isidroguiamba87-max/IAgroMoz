@@ -18,8 +18,9 @@ function ChatSidebar() {
   const navItems = [
     { path: '/feed',        icon: 'bi-house-fill',     label: 'Início',    roles: ['user', 'seller', 'admin', 'guest'] },
     { path: '/marketplace', icon: 'bi-shop-window',    label: 'Mercado',   roles: ['user', 'seller', 'admin'] },
-    { path: '/techniques',  icon: 'bi-lightbulb-fill', label: 'Técnicas',  roles: ['user', 'seller', 'admin'] },
-    { path: '/chat',        icon: 'bi-robot',          label: 'Chat IA',   roles: ['user', 'seller', 'admin'] },
+    // Vendedor não tem Técnicas nem Chat IA (o backend responde 403 e os ecrãs bloqueiam).
+    { path: '/techniques',  icon: 'bi-lightbulb-fill', label: 'Técnicas',  roles: ['user', 'admin'] },
+    { path: '/chat',        icon: 'bi-robot',          label: 'Chat IA',   roles: ['user', 'admin'] },
     { path: '/profile',     icon: 'bi-person-circle',  label: 'Perfil',    roles: ['user', 'seller', 'admin'] },
     { path: '/dashboard',   icon: 'bi-graph-up',       label: 'Dashboard', roles: ['admin'] },
   ]

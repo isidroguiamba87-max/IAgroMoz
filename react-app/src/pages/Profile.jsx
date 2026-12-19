@@ -246,7 +246,9 @@ function Profile() {
     if (!sellerUpgradeForm.store_name.trim()) return setSellerUpgradeError('O nome da loja é obrigatório.')
     if (!/^\+?\d{8,15}$/.test(phone)) return setSellerUpgradeError('Formato de contacto inválido. Ex: +258841234567')
     if (!sellerUpgradeForm.store_address.trim()) return setSellerUpgradeError('O endereço da loja é obrigatório.')
-    const nuit = sellerUpgradeForm.nuit.trim()
+    // NUIT obrigatório para empresa e cooperativa (o backend recusa sem ele).
+    const nuit = sellerUpgradeForm.nuit.replace(/[\s.-]/g, '')
+    if (!nuit && ['COMPANY', 'COOPERATIVE'].includes(sellerUpgradeForm.seller_type)) return setSellerUpgradeError('O NUIT é obrigatório para empresas e cooperativas.')
     if (nuit && !/^\d{9}$/.test(nuit)) return setSellerUpgradeError('NUIT inválido. Deve conter 9 dígitos numéricos.')
     setSellerUpgradeLoading(true)
     try {
@@ -1171,7 +1173,7 @@ function Profile() {
                   </div>
                   <FieldInput label="Nome da loja" value={sellerUpgradeForm.store_name} onChange={e => setSellerUpgradeForm(p => ({ ...p, store_name: e.target.value }))}
                     placeholder="Ex: Loja da Maria" required icon="bi-shop" />
-                  <FieldInput label="NUIT (opcional)" value={sellerUpgradeForm.nuit} onChange={e => setSellerUpgradeForm(p => ({ ...p, nuit: e.target.value }))}
+                  <FieldInput label={['COMPANY', 'COOPERATIVE'].includes(sellerUpgradeForm.seller_type) ? "NUIT" : "NUIT (opcional)"} value={sellerUpgradeForm.nuit} onChange={e => setSellerUpgradeForm(p => ({ ...p, nuit: e.target.value }))}
                     placeholder="9 dígitos" icon="bi-card-text" />
                   <FieldInput label="Contacto" value={sellerUpgradeForm.contact} onChange={e => setSellerUpgradeForm(p => ({ ...p, contact: e.target.value }))}
                     placeholder="Ex: +258841234567" required icon="bi-telephone" />
