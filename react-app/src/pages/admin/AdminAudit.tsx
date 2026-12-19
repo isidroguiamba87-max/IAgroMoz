@@ -1,16 +1,20 @@
 import { useCallback, useEffect, useState } from 'react'
 import api from '../../services/api'
-import { SectionHeader, Table, Badge, StatCard } from './AdminComponents'
+import { SectionHeader, Table, Badge, StatCard, Pager } from './AdminComponents'
 
 function AdminAudit() {
   const [tab, setTab] = useState('logs') // 'logs' | 'security'
 
   const [logs, setLogs] = useState([])
+  const [logsPage, setLogsPage] = useState(1)
+  const [logsInfo, setLogsInfo] = useState(null)
   const [loadingLogs, setLoadingLogs] = useState(true)
   const [filters, setFilters] = useState({ user_email: '', action: '', resource: '', status: '' })
   const [message, setMessage] = useState('')
 
   const [securityEvents, setSecurityEvents] = useState([])
+  const [secPage, setSecPage] = useState(1)
+  const [secInfo, setSecInfo] = useState(null)
   const [loadingSecurity, setLoadingSecurity] = useState(true)
   const [securityFilters, setSecurityFilters] = useState({ event_type: '', user_email: '', ip_address: '', date_from: '', date_to: '' })
   const [securityMessage, setSecurityMessage] = useState('')
@@ -34,44 +38,46 @@ function AdminAudit() {
     setLoadingLogs(true)
     setMessage('')
     try {
-      const params = {}
+      const params = { page: logsPage }
       Object.entries(filters).forEach(([key, value]) => {
         if (value) params[key] = value
       })
       const data = await api.getAuditLogs(params)
       setLogs(Array.isArray(data) ? data : data.results || [])
+      setLogsInfo(Array.isArray(data) ? null : data)
     } catch (err) {
       setLogs([])
       setMessage(err?.message || 'Erro ao carregar audit logs.')
     } finally {
       setLoadingLogs(false)
     }
-  }, [filters])
+  }, [filters, logsPage])
 
   const loadSecurity = useCallback(async () => {
     setLoadingSecurity(true)
     setSecurityMessage('')
     try {
-      const params = {}
+      const params = { page: secPage }
       Object.entries(securityFilters).forEach(([key, value]) => {
         if (value) params[key] = value
       })
       const data = await api.getAuditSecurityEvents(params)
       setSecurityEvents(Array.isArray(data) ? data : data.results || [])
+      setSecInfo(Array.isArray(data) ? null : data)
     } catch (err) {
       setSecurityEvents([])
       setSecurityMessage(err?.message || 'Erro ao carregar eventos de segurança.')
     } finally {
       setLoadingSecurity(false)
     }
-  }, [securityFilters])
+  }, [securityFilters, secPage])
 
   useEffect(() => { loadStats() }, [loadStats])
   useEffect(() => { load() }, [load])
   useEffect(() => { if (tab === 'security') loadSecurity() }, [tab, loadSecurity])
 
-  const updateFilter = (key) => (event) => setFilters(prev => ({ ...prev, [key]: event.target.value }))
-  const updateSecurityFilter = (key) => (event) => setSecurityFilters(prev => ({ ...prev, [key]: event.target.value }))
+  const updateFilter = (key) => (event) => { setFilters(prev => ({ ...prev, [key]: event.target.value })); setLogsPage(1) }
+  const updateSecurityFilter = (key) => (event) => { setSecurityFilters(prev => ({ ...prev, [key]: event.target.value })); setSecPage(1) }
 
   return (
     <div className="space-y-6">
@@ -150,7 +156,7 @@ function AdminAudit() {
             </div>
             <div className="mt-4 flex flex-wrap gap-3">
               <button onClick={load} className="rounded-3xl bg-green-950 px-5 py-3 text-sm font-semibold text-white hover:bg-green-800">Aplicar filtros</button>
-              <button onClick={() => setFilters({ user_email: '', action: '', resource: '', status: '' })} className="rounded-3xl border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50">Limpar filtros</button>
+              <button onClick={() => { setFilters({ user_email: '', action: '', resource: '', status: '' }); setLogsPage(1) }} className="rounded-3xl border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50">Limpar filtros</button>
             </div>
           </div>
 
@@ -172,6 +178,7 @@ function AdminAudit() {
               ]}
               rows={logs}
             />
+            <Pager data={logsInfo} page={logsPage} onPage={setLogsPage} />
           </div>
         </>
       ) : (
@@ -186,7 +193,7 @@ function AdminAudit() {
             </div>
             <div className="mt-4 flex flex-wrap gap-3">
               <button onClick={loadSecurity} className="rounded-3xl bg-green-950 px-5 py-3 text-sm font-semibold text-white hover:bg-green-800">Aplicar filtros</button>
-              <button onClick={() => setSecurityFilters({ event_type: '', user_email: '', ip_address: '', date_from: '', date_to: '' })} className="rounded-3xl border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50">Limpar filtros</button>
+              <button onClick={() => { setSecurityFilters({ event_type: '', user_email: '', ip_address: '', date_from: '', date_to: '' }); setSecPage(1) }} className="rounded-3xl border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50">Limpar filtros</button>
             </div>
           </div>
 
@@ -206,6 +213,7 @@ function AdminAudit() {
               ]}
               rows={securityEvents}
             />
+            <Pager data={secInfo} page={secPage} onPage={setSecPage} />
           </div>
         </>
       )}
