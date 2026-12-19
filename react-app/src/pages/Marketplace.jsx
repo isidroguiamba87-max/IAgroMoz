@@ -396,6 +396,12 @@ function Marketplace() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
   const [search, setSearch] = useState("")
+  // A pesquisa vai ao servidor (?search=) 400 ms depois de parar de escrever.
+  const [debouncedSearch, setDebouncedSearch] = useState("")
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(search.trim()), 400)
+    return () => clearTimeout(t)
+  }, [search])
   const [showUpgradeModal, setShowUpgradeModal] = useState(false)
   const [existingRequest, setExistingRequest] = useState(null)
   const [checkingStatus, setCheckingStatus] = useState(false)
@@ -448,7 +454,7 @@ function Marketplace() {
   useEffect(() => {
     if (!categoryMounted.current) { categoryMounted.current = true; return }
     loadProducts(1)
-  }, [category])
+  }, [category, debouncedSearch])
 
   const loadReservationCount = async () => {
     try {
@@ -474,6 +480,7 @@ function Marketplace() {
       if (targetPage === 1) { setLoading(true); setError("") } else { setLoadingMore(true) }
       const params = { page: targetPage }
       if (category !== "todos") params.category = category
+      if (debouncedSearch) params.search = debouncedSearch
       const data = await api.getProducts(params)
       const list = Array.isArray(data) ? data : (data.results || [])
       const normalized = list.map(norm)
@@ -536,8 +543,8 @@ function Marketplace() {
     { id: "LIVESTOCK",   label: "Pecuária",    icon: "bi-heart-fill" },
   ]
 
-  // Categoria já vem filtrada do servidor (?category=); aqui só falta a busca por nome,
-  // que a API não documenta como filtro — por isso continua a ser feita no que já carregou.
+  // Categoria e pesquisa vêm filtradas do servidor (?category=, ?search=). O filtro
+  // local só dá resposta imediata enquanto o pedido com a pesquisa não chega.
   const filteredProducts = products.filter(p => !search || p.name.toLowerCase().includes(search.toLowerCase()))
 
   const destaques = [...filteredProducts].filter(p => p.avg_rating > 0).sort((a, b) => b.avg_rating - a.avg_rating).slice(0, 4)
