@@ -490,11 +490,15 @@ class APIService {
     return this.get(`/users/${id}/public-profile/`)
   }
 
-  changePassword(oldPassword, newPassword) {
-    return this.post('/users/change-password/', {
+  async changePassword(oldPassword, newPassword) {
+    const res = await this.post('/users/change-password/', {
       old_password: oldPassword,
       new_password: newPassword
     })
+    // O backend anula as sessões antigas e devolve tokens novos para este aparelho.
+    if (res?.access) localStorage.setItem('access_token', res.access)
+    if (res?.refresh) localStorage.setItem('refresh_token', res.refresh)
+    return res
   }
 
   // ─── Users CRUD (generic) ───────────────────────────────────────────────────

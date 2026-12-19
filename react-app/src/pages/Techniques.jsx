@@ -381,6 +381,7 @@ function Techniques() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [votingId, setVotingId] = useState(null)
+  const [tab, setTab] = useState('all')
   const [voteToast, setVoteToast] = useState('')
   // A API não devolve o voto do próprio utilizador (nem no GET da técnica, nem
   // na resposta do POST /vote/), por isso guardamos localmente assim que o
@@ -500,18 +501,29 @@ function Techniques() {
   const statusColor = (status) => {
     if (!status) return 'bg-gray-100 text-gray-600'
     const s = status.toUpperCase()
-    if (s === 'APPROVED' || s === 'APROVADA') return 'bg-green-100 text-green-700'
-    if (s === 'REJECTED' || s === 'REPROVADA') return 'bg-red-100 text-red-700'
+    if (s === 'VALIDATED' || s === 'APPROVED' || s === 'APROVADA') return 'bg-green-100 text-green-700'
+    if (s === 'DISCARDED' || s === 'REJECTED' || s === 'REPROVADA') return 'bg-red-100 text-red-700'
     return 'bg-yellow-100 text-yellow-700'
   }
 
   const statusLabel = (status) => {
     if (!status) return 'Pendente'
     const s = status.toUpperCase()
-    if (s === 'APPROVED' || s === 'APROVADA') return '✓ Aprovada'
-    if (s === 'REJECTED' || s === 'REPROVADA') return '✗ Reprovada'
+    if (s === 'VALIDATED' || s === 'APPROVED' || s === 'APROVADA') return '✓ Aprovada'
+    if (s === 'DISCARDED' || s === 'REJECTED' || s === 'REPROVADA') return '✗ Reprovada'
     return '⏳ Em votação'
   }
+
+  // O backend devolve VALIDATED / PENDING / DISCARDED.
+  const isApproved = (t) => ['VALIDATED', 'APPROVED', 'APROVADA'].includes(String(t.status || '').toUpperCase())
+  const visibleTechniques = techniques.filter(t =>
+    tab === 'all' ? true : tab === 'approved' ? isApproved(t) : !isApproved(t)
+  )
+  const TABS = [
+    { id: 'all', label: 'Todas' },
+    { id: 'approved', label: 'Aprovadas' },
+    { id: 'voting', label: 'Em votação' },
+  ]
 
   return (
     <div className="min-h-screen pb-20 soil-texture flex lg:pb-0">
@@ -559,7 +571,7 @@ function Techniques() {
               </div>
               <div>
                 <h1 className="text-xl font-bold text-gray-800">Técnicas Agrícolas</h1>
-                <p className="text-xs text-gray-500">Aprovadas pela comunidade</p>
+                <p className="text-xs text-gray-500">Partilhadas e votadas pela comunidade</p>
               </div>
             </div>
             <button
@@ -615,8 +627,22 @@ function Techniques() {
             )}
           </div>
         ) : (
+          <>
+          <div role="tablist" className="flex gap-2 mb-4 overflow-x-auto">
+            {TABS.map(tb => (
+              <button key={tb.id} role="tab" aria-selected={tab === tb.id} onClick={() => setTab(tb.id)}
+                className={`px-4 py-2 min-h-[40px] rounded-full text-sm font-semibold whitespace-nowrap ${tab === tb.id ? 'bg-purple-600 text-white' : 'bg-white border border-gray-200 text-gray-700'}`}>
+                {tb.label}
+              </button>
+            ))}
+          </div>
+          {visibleTechniques.length === 0 && (
+            <p className="text-center text-gray-500 text-sm py-10">
+              {tab === 'approved' ? 'Ainda nenhuma técnica foi aprovada pela comunidade.' : 'Nenhuma técnica em votação.'}
+            </p>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {techniques.map(t => (
+            {visibleTechniques.map(t => (
               <div key={t.id} className="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 relative">
                 {/* Imagem da técnica */}
                 {(t.image || t.imagem) && (
@@ -712,6 +738,7 @@ function Techniques() {
               </div>
             ))}
           </div>
+          </>
         )}
       </main>
 

@@ -10,7 +10,7 @@ const friendlyRatingError = (err, ratingType) => {
   if (lower.includes('auto') || lower.includes('próprio') || lower.includes('yourself')) {
     return 'Não podes avaliar o teu próprio produto ou perfil.'
   }
-  if (lower.includes('duplic') || lower.includes('already') || lower.includes('once')) {
+  if (lower.includes('duplic') || lower.includes('already') || lower.includes('já avaliou') || lower.includes('once')) {
     return 'Já avaliaste este ' + (ratingType === 'produto' ? 'produto' : 'vendedor') + ' anteriormente.'
   }
   if (lower.includes('não encontrado') || lower.includes('not found') || status === 404) {
