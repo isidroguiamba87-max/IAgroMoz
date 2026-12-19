@@ -368,7 +368,7 @@ function ProductMenu({ product, onEdit, onDelete }) {
   return (
     <div ref={ref} className="relative">
       <button onClick={(e) => { e.stopPropagation(); setOpen(o => !o) }}
-        className="w-8 h-8 flex items-center justify-center rounded-full bg-white/80 shadow hover:bg-white text-gray-600">
+        className="tap w-8 h-8 flex items-center justify-center rounded-full bg-white/80 shadow hover:bg-white text-gray-600" aria-label="Opções do produto">
         <i className="bi bi-three-dots-vertical"></i>
       </button>
       {open && (
@@ -578,7 +578,7 @@ function Marketplace() {
       ) : (
         <>
           {product.category && (
-            <span className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-600 text-white">
+            <span className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full text-xs font-bold bg-green-600 text-white">
               {CATEGORIES.find(c => c.value === product.category)?.label || product.category}
             </span>
           )}
@@ -725,7 +725,7 @@ function Marketplace() {
                 }`}>
                   <i className={`bi ${cat.icon} text-xl ${category === cat.id ? "text-white" : "text-gray-600"}`}></i>
                 </div>
-                <span className={`text-[11px] font-semibold ${category === cat.id ? "text-green-700" : "text-gray-500"}`}>{cat.label}</span>
+                <span className={`text-xs font-semibold ${category === cat.id ? "text-green-700" : "text-gray-500"}`}>{cat.label}</span>
               </button>
             ))}
           </div>
@@ -820,7 +820,7 @@ function Marketplace() {
                   <div key={item.title} className="flex flex-col items-center text-center gap-1">
                     <i className={`bi ${item.icon} text-green-600 text-xl`}></i>
                     <p className="text-xs font-bold text-gray-700">{item.title}</p>
-                    <p className="text-[10px] text-gray-400">{item.desc}</p>
+                    <p className="text-xs text-gray-400">{item.desc}</p>
                   </div>
                 ))}
               </div>

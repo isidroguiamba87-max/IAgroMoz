@@ -128,7 +128,7 @@ body {
   padding: 4px 10px;
   background: rgba(0, 200, 83, 0.1);
   border-radius: 20px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--green-dark);
 }
@@ -375,4 +375,17 @@ body {
 }
 @media (min-width: 1024px) {
   .pb-safe { padding-bottom: 12px; }
+}
+
+/* Alvo de toque: alarga a área onde o dedo acerta para pelo menos 44 px sem
+   mudar o aspeto. Não usar em elementos com overflow:hidden (corta a área). */
+.tap { position: relative; }
+.tap::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
 }

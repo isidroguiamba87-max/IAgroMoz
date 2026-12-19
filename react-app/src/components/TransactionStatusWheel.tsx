@@ -66,7 +66,7 @@ function TransactionStatusWheel({ currentStatus = 'RESERVED', statusLabel }: Tra
             aria-hidden="true"
           ></i>
           {!isCancelled && (
-            <span className="text-[10px] font-bold text-gray-400 mt-0.5">{activeIndex + 1}/{STEPS.length}</span>
+            <span className="text-xs font-bold text-gray-400 mt-0.5">{activeIndex + 1}/{STEPS.length}</span>
           )}
         </div>
       </div>

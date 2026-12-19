@@ -114,7 +114,7 @@ function MobileNav() {
                   <div className="w-14 h-14 rounded-full bg-green-600 flex items-center justify-center shadow-lg shadow-green-200 -mt-5 border-4 border-white">
                     <i className="bi bi-plus text-white text-3xl leading-none"></i>
                   </div>
-                  <span className="text-[10px] font-semibold text-gray-400 -mt-1">{item.label}</span>
+                  <span className="text-xs font-semibold text-gray-400 -mt-1">{item.label}</span>
                 </button>
               )
             } else {
@@ -124,7 +124,7 @@ function MobileNav() {
                   <div className="w-14 h-14 rounded-full bg-green-600 flex items-center justify-center shadow-lg shadow-green-200 -mt-5 border-4 border-white">
                     <i className="bi bi-plus text-white text-3xl leading-none"></i>
                   </div>
-                  <span className="text-[10px] font-semibold text-gray-400 -mt-1">{item.label}</span>
+                  <span className="text-xs font-semibold text-gray-400 -mt-1">{item.label}</span>
                 </Link>
               )
             }
@@ -135,7 +135,7 @@ function MobileNav() {
               <button key="menu" onClick={() => setMenuOpen(true)}
                 className="flex-1 flex flex-col items-center gap-0.5 px-1 py-2 relative">
                 <i className={`${item.icon} text-xl ${menuOpen ? 'text-green-700' : 'text-gray-400'}`}></i>
-                <span className={`text-[10px] font-semibold ${menuOpen ? 'text-green-700' : 'text-gray-400'}`}>
+                <span className={`text-xs font-semibold ${menuOpen ? 'text-green-700' : 'text-gray-400'}`}>
                   {item.label}
                 </span>
               </button>
@@ -150,7 +150,7 @@ function MobileNav() {
                   <span className="absolute top-0 left-1/2 -translate-x-1/2 w-5 h-1 rounded-full bg-green-600" />
                 )}
                 <i className={`${item.icon} text-xl ${isActive ? 'text-green-700' : 'text-gray-400'}`}></i>
-                <span className={`text-[10px] font-semibold ${isActive ? 'text-green-700' : 'text-gray-400'}`}>
+                <span className={`text-xs font-semibold ${isActive ? 'text-green-700' : 'text-gray-400'}`}>
                   {item.label}
                 </span>
               </Link>
@@ -170,7 +170,7 @@ function MobileNav() {
               }`}>
                 <i className={`${item.icon} text-xl ${isActive ? 'text-white' : 'text-gray-500'}`}></i>
               </div>
-              <span className={`text-[10px] font-semibold ${isActive ? 'text-green-700' : 'text-gray-400'}`}>
+              <span className={`text-xs font-semibold ${isActive ? 'text-green-700' : 'text-gray-400'}`}>
                 {item.label}
               </span>
             </Link>

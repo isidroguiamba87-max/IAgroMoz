@@ -210,7 +210,7 @@ function Login() {
             <>
               <div className="flex items-center gap-3 my-6">
                 <div className="flex-1 h-px bg-gray-200"></div>
-                <span className="text-[11px] text-gray-400 font-semibold uppercase tracking-wider">ou</span>
+                <span className="text-xs text-gray-400 font-semibold uppercase tracking-wider">ou</span>
                 <div className="flex-1 h-px bg-gray-200"></div>
               </div>
               <div className="flex justify-center [&>div]:!w-full [&_iframe]:!w-full">

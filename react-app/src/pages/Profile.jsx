@@ -591,7 +591,7 @@ function Profile() {
                 {isOwnProfile && (
                   <div className="flex justify-end mb-2">
                     <button onClick={handleLogout}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100 transition-colors">
+                      className="tap flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-50 text-red-600 text-xs font-bold hover:bg-red-100 transition-colors">
                       <i className="bi bi-box-arrow-right"></i> Sair
                     </button>
                   </div>
@@ -622,7 +622,7 @@ function Profile() {
               <div className="lg:hidden flex gap-1 bg-white rounded-2xl p-1 shadow-sm border border-gray-100 overflow-x-auto">
                 {tabs.map(tab => (
                   <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-                    className={`flex-1 min-w-fit py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap transition-all ${
+                    className={`flex-1 min-w-fit py-3 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 whitespace-nowrap transition-all ${
                       activeTab === tab.id ? 'bg-green-600 text-white shadow' : 'text-gray-500 hover:bg-gray-50'
                     }`}>
                     <i className={tab.icon}></i> {tab.label}
@@ -1033,7 +1033,7 @@ function Profile() {
                   </div>
                   <button
                     onClick={() => setDark(d => !d)}
-                    className={`relative w-12 h-6 rounded-full transition-colors duration-300 focus:outline-none ${dark ? 'bg-green-600' : 'bg-gray-300'}`}>
+                    className={`tap relative w-12 h-6 rounded-full transition-colors duration-300 focus:outline-none ${dark ? 'bg-green-600' : 'bg-gray-300'}`}>
                     <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-300 ${dark ? 'translate-x-6' : 'translate-x-0'}`}></span>
                   </button>
                 </div>

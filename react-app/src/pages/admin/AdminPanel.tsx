@@ -50,7 +50,7 @@ function AdminPanel() {
           <div className="rounded-3xl bg-green-50 border border-green-100 p-4">
             <p className="text-xs uppercase tracking-[0.18em] text-green-700">Bem-vindo</p>
             <p className="mt-2 font-semibold text-gray-900 truncate">{userName}</p>
-            <span className="mt-2 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-green-100 text-green-700 text-[11px] font-semibold">ADMIN</span>
+            <span className="mt-2 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-semibold">ADMIN</span>
           </div>
         </div>
         <nav className="flex-1 px-4 py-5 space-y-2">

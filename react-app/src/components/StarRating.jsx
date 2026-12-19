@@ -13,16 +13,21 @@ function StarRating({ rating = 0, onRate = null, readonly = false, size = 'md' }
 
   return (
     <div className="flex items-center gap-1">
-      {[1, 2, 3, 4, 5].map((star) => (
-        <button
+      {[1, 2, 3, 4, 5].map((star) => {
+        // Só leitura: <span>, não é botão. Para votar: alvo de 40x40 no dedo.
+        const Tag = readonly ? 'span' : 'button'
+        return (
+        <Tag
           key={star}
-          type="button"
-          onClick={() => !readonly && onRate && onRate(star)}
-          onMouseEnter={() => !readonly && setHover(star)}
-          onMouseLeave={() => !readonly && setHover(0)}
-          disabled={readonly}
+          {...(readonly ? {} : {
+            type: 'button',
+            'aria-label': `${star} estrela${star > 1 ? 's' : ''}`,
+            onClick: () => onRate && onRate(star),
+            onMouseEnter: () => setHover(star),
+            onMouseLeave: () => setHover(0),
+          })}
           className={`${sizeClass} transition-all ${
-            readonly ? 'cursor-default' : 'cursor-pointer hover:scale-110'
+            readonly ? 'cursor-default' : 'min-w-10 min-h-10 inline-flex items-center justify-center cursor-pointer hover:scale-110'
           }`}
         >
           <span
@@ -34,8 +39,9 @@ function StarRating({ rating = 0, onRate = null, readonly = false, size = 'md' }
           >
             ★
           </span>
-        </button>
-      ))}
+        </Tag>
+        )
+      })}
       {rating > 0 && (
         <span className="ml-2 text-sm text-gray-600 font-medium">
           {rating.toFixed(1)}

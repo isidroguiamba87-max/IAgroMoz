@@ -378,7 +378,7 @@ function Feed() {
     <div className="relative flex-shrink-0" onMouseDown={e => e.stopPropagation()}>
       <button
         onClick={() => setShowLocationMenu(v => !v)}
-        className={`flex items-center gap-1.5 rounded-full border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 font-semibold transition-colors ${compact ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm'}`}>
+        className={`tap flex items-center gap-1.5 rounded-full border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 font-semibold transition-colors ${compact ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm'}`}>
         <i className="bi bi-geo-alt-fill text-green-600"></i>
         <span className="truncate max-w-[9rem]">{selectedProvince ? selectedProvince.name : 'Todas as províncias'}</span>
         <i className={`bi bi-chevron-down text-[10px] text-gray-400 transition-transform ${showLocationMenu ? 'rotate-180' : ''}`}></i>
@@ -430,7 +430,7 @@ function Feed() {
                   <button onClick={handleCreatePost} className="w-9 h-9 rounded-full bg-green-600 flex items-center justify-center shadow-lg shadow-green-200"><i className="bi bi-plus-lg text-white font-bold"></i></button>
                   {/* No telemóvel a barra de baixo do comprador não tem sino: o acesso às notificações fica aqui. */}
                   <button onClick={() => navigate('/notifications')} aria-label="Notificações" className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center"><i className="bi bi-bell text-gray-700"></i></button>
-                  <button onClick={() => navigate('/profile')} className="flex-shrink-0">
+                  <button onClick={() => navigate('/profile')} className="tap flex-shrink-0" aria-label="Perfil">
                     <Avatar name={localStorage.getItem('userName')} size="sm" />
                   </button>
                 </>
@@ -454,7 +454,7 @@ function Feed() {
                 </button>
               )}
               {isLoggedIn && (
-                <button onClick={() => navigate('/profile')} className="flex-shrink-0">
+                <button onClick={() => navigate('/profile')} className="tap flex-shrink-0" aria-label="Perfil">
                   <Avatar name={localStorage.getItem('userName')} size="sm" />
                 </button>
               )}
@@ -489,15 +489,15 @@ function Feed() {
                   </button>
                 </div>
                 <div className="flex items-center gap-1 px-3 py-2.5 border-t border-gray-100">
-                  <button onClick={handleCreatePost} className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-gray-500 hover:bg-gray-50 text-sm font-medium transition-colors">
+                  <button onClick={handleCreatePost} className="tap flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-gray-500 hover:bg-gray-50 text-sm font-medium transition-colors">
                     <i className="bi bi-camera-fill text-green-600"></i>
                     <span className="hidden sm:inline">Foto/Vídeo</span>
                   </button>
-                  <button onClick={handleCreatePost} className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-gray-500 hover:bg-gray-50 text-sm font-medium transition-colors">
+                  <button onClick={handleCreatePost} className="tap flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-gray-500 hover:bg-gray-50 text-sm font-medium transition-colors">
                     <i className="bi bi-geo-alt-fill text-red-500"></i>
                     <span className="hidden sm:inline">Localização</span>
                   </button>
-                  <button onClick={handleCreatePost} className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-gray-500 hover:bg-gray-50 text-sm font-medium transition-colors">
+                  <button onClick={handleCreatePost} className="tap flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-gray-500 hover:bg-gray-50 text-sm font-medium transition-colors">
                     <i className="bi bi-flower1 text-amber-600"></i>
                     <span className="hidden sm:inline">Cultura</span>
                   </button>
@@ -578,7 +578,7 @@ function Feed() {
                       <div className="flex items-center gap-2 flex-shrink-0">
                         {isLoggedIn && (
                           <div className="relative">
-                            <button onClick={() => setShowPostMenu(showPostMenu === post.id ? null : post.id)} className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400">
+                            <button onClick={() => setShowPostMenu(showPostMenu === post.id ? null : post.id)} className="tap w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400">
                               <i className="bi bi-three-dots text-lg"></i>
                             </button>
                             {showPostMenu === post.id && (
@@ -646,7 +646,7 @@ function Feed() {
                     {(likesCount > 0 || post.answers_count > 0) && (
                       <div className="px-4 py-2 flex items-center justify-between text-xs text-gray-400">
                         {likesCount > 0 && <span className="flex items-center gap-1"><span className="w-5 h-5 rounded-full bg-green-600 flex items-center justify-center"><i className="bi bi-hand-thumbs-up-fill text-white text-[10px]"></i></span>{likesCount}</span>}
-                        {post.answers_count > 0 && <button onClick={() => toggleComments(post.id)} className="hover:underline ml-auto">{post.answers_count} comentário{post.answers_count !== 1 ? 's' : ''}</button>}
+                        {post.answers_count > 0 && <button onClick={() => toggleComments(post.id)} className="tap hover:underline ml-auto">{post.answers_count} comentário{post.answers_count !== 1 ? 's' : ''}</button>}
                       </div>
                     )}
                     <div className="border-t border-gray-100 px-2 py-1 flex items-center">
@@ -656,7 +656,7 @@ function Feed() {
                             {REACTIONS.map(r => (
                               <button key={r.key} onClick={() => handleReaction(post.id, r.key)} className="flex flex-col items-center gap-0.5 hover:scale-125 transition-transform" title={r.label}>
                                 {r.emoji ? <span className="text-2xl leading-none">{r.emoji}</span> : <i className="bi bi-hand-thumbs-up-fill text-2xl text-green-600"></i>}
-                                <span className="text-[9px] text-gray-400">{r.label}</span>
+                                <span className="text-xs text-gray-400">{r.label}</span>
                               </button>
                             ))}
                           </div>
@@ -682,7 +682,7 @@ function Feed() {
                           <form onSubmit={(e) => handleSubmitComment(post.id, e)} className="flex items-center gap-2">
                             <Avatar name={localStorage.getItem('userName')} size="sm" />
                             <input type="text" value={commentTexts[post.id] || ''} onChange={(e) => setCommentTexts(prev => ({ ...prev, [post.id]: e.target.value }))} placeholder="Escreva um comentário..." className="flex-1 min-w-0 bg-white border border-gray-200 rounded-full px-3 sm:px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500" />
-                            <button type="submit" className="w-8 h-8 flex-shrink-0 rounded-full bg-green-600 flex items-center justify-center text-white"><i className="bi bi-send-fill text-xs"></i></button>
+                            <button type="submit" aria-label="Enviar" className="tap w-8 h-8 flex-shrink-0 rounded-full bg-green-600 flex items-center justify-center text-white"><i className="bi bi-send-fill text-xs"></i></button>
                           </form>
                         </div>
                         <div className="px-4 pb-4 max-h-72 overflow-y-auto">

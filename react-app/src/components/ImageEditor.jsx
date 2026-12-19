@@ -268,7 +268,7 @@ function ImageEditor({ src, onSave, onCancel }) {
                   <img src={src} alt={f.label} className="w-full h-full object-cover"
                     style={{ filter: f.css || 'none' }} draggable={false} />
                 </div>
-                <span className="text-white text-[10px] font-medium">{f.label}</span>
+                <span className="text-white text-xs font-medium">{f.label}</span>
               </button>
             ))}
           </div>

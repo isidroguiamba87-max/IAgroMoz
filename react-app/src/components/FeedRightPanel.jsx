@@ -238,17 +238,17 @@ function FeedRightPanel({ isLoggedIn }) {
 
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-gray-800 text-xs truncate leading-tight">{p.nome}</p>
-                    <p className="text-green-700 font-bold text-[11px] mt-0.5">{p.preco} MZN</p>
+                    <p className="text-green-700 font-bold text-xs mt-0.5">{p.preco} MZN</p>
                     {p.media > 0 ? (
                       <div className="flex items-center gap-1 mt-0.5">
                         <StarRow value={p.media} />
-                        <span className="text-[10px] text-gray-400">
+                        <span className="text-xs text-gray-400">
                           {p.media.toFixed(1)}
                           {p.totalAvaliacoes > 0 ? ` (${p.totalAvaliacoes})` : ''}
                         </span>
                       </div>
                     ) : (
-                      <span className="text-[10px] text-gray-300">Novo</span>
+                      <span className="text-xs text-gray-300">Novo</span>
                     )}
                   </div>
                 </button>
