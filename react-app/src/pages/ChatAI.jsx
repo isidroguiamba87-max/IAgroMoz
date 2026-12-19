@@ -22,6 +22,25 @@ const MAX_MESSAGE_LENGTH = 2000
 // Com foto, o texto é uma descrição curta do que o agricultor vê.
 const MAX_NOTE_LENGTH = 500
 
+// "16:30", "amanhã às 06:10"
+function whenText(iso) {
+  const d = new Date(iso)
+  const hora = d.toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" })
+  const hoje = new Date()
+  const amanha = new Date(hoje); amanha.setDate(hoje.getDate() + 1)
+  if (d.toDateString() === hoje.toDateString()) return `às ${hora}`
+  if (d.toDateString() === amanha.toDateString()) return `amanhã às ${hora}`
+  return `em ${d.toLocaleDateString("pt-PT")} às ${hora}`
+}
+
+function quotaText(q) {
+  if (q.unlimited) return "Diagnósticos por foto: sem limite"
+  if (q.remaining === 0) {
+    return `Já usou os diagnósticos por foto disponíveis. Pode voltar a enviar fotos ${whenText(q.available_at)}. Até lá pode perguntar por texto.`
+  }
+  return `Diagnósticos por foto: restam ${q.remaining} · até ${q.period.limit} a cada ${q.period_hours} h, ${q.day.limit} por dia`
+}
+
 function ChatAI() {
   const navigate = useNavigate()
   const { isLoggedIn, requireAuth } = useAuth()
@@ -52,7 +71,7 @@ function ChatAI() {
   const [isTyping, setIsTyping] = useState(false)
   const [selectedImage, setSelectedImage] = useState(null)
   const [selectedFile, setSelectedFile] = useState(null)
-  // Limite mensal de diagnósticos por foto: { used, limit, remaining } (limit null = sem limite)
+  // Limites de diagnóstico por foto: { remaining, period, day, available_at, unlimited }
   const [quota, setQuota] = useState(null)
   const [loading, setLoading] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
@@ -68,7 +87,16 @@ function ChatAI() {
   const loadQuota = async () => {
     try { setQuota(await api.getPhotoDiagnosisQuota()) } catch (_) { setQuota(null) }
   }
-  const noDiagnosesLeft = quota?.limit != null && quota.remaining === 0
+  const noDiagnosesLeft = !!quota && !quota.unlimited && quota.remaining === 0
+
+  // Quando o período acaba, volta a pedir os limites (a câmara reativa sozinha).
+  useEffect(() => {
+    if (!noDiagnosesLeft || !quota?.available_at) return
+    const ms = new Date(quota.available_at) - Date.now() + 1000
+    if (ms > 2 ** 31 - 1) return
+    const t = setTimeout(loadQuota, Math.max(ms, 1000))
+    return () => clearTimeout(t)
+  }, [noDiagnosesLeft, quota?.available_at])
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }, [messages, isTyping])
@@ -131,10 +159,15 @@ function ChatAI() {
     }
     try {
       if (file) {
-        // Foto → diagnóstico (POST /chat/diagnose/), com limite mensal.
+        // Foto → diagnóstico (POST /chat/diagnose/), com limite por período e por dia.
         const res = await api.sendPhotoDiagnosis(file, msg.trim(), sid)
         const bot = res?.messages?.find(m => m.is_bot)
-        if (bot) setMessages(p => [...p, bot])
+        if (bot && res.repeated) {
+          // A mesma foto já tinha sido analisada: o servidor devolve a resposta
+          // anterior, sem gastar outra análise.
+          setMessages(p => [...p, { ...bot, message_id: `rep-${Date.now()}`,
+            message: `*Esta foto já foi analisada; não contou para o limite.*\n\n${bot.message}` }])
+        } else if (bot) setMessages(p => [...p, bot])
         if (res?.quota) setQuota(res.quota)
       } else {
         const res = await api.sendChatMessage(msg, sid)
@@ -269,11 +302,7 @@ function ChatAI() {
             {isLoggedIn && quota && (
               <p className={`text-xs mb-1.5 px-1 ${noDiagnosesLeft ? 'text-amber-700' : 'text-gray-500'}`}>
                 <i className="bi bi-camera mr-1"></i>
-                {quota.limit == null
-                  ? 'Diagnósticos por foto: sem limite'
-                  : noDiagnosesLeft
-                    ? `Já usou os ${quota.limit} diagnósticos por foto deste mês. Pode continuar a perguntar por texto.`
-                    : `Diagnósticos por foto: ${quota.remaining} de ${quota.limit} este mês`}
+                {quotaText(quota)}
               </p>
             )}
             <div className="flex items-end gap-2 bg-gray-50 rounded-3xl px-4 py-2 border border-gray-200 focus-within:border-green-400 focus-within:ring-2 focus-within:ring-green-100 transition-all">

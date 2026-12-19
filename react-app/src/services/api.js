@@ -1159,13 +1159,15 @@ class APIService {
   }
 
   // ─── Diagnóstico por foto (Chat IA) ──────────────────────────────────────────
-  // GET  /chat/diagnose/  → { used, limit, remaining, resets_at } (limit null = sem limite)
+  // GET  /chat/diagnose/  → { remaining, period: {limit, used, resets_at}, day: {...},
+  //                           available_at, period_hours, unlimited }
   getPhotoDiagnosisQuota() {
     return this.get('/chat/diagnose/');
   }
 
   // POST /chat/diagnose/  multipart { image, note?, session_id? }
-  //   → { messages: [pergunta, resposta], quota }   429 quando o limite do mês acabou
+  //   → { messages: [pergunta, resposta], quota, repeated? }
+  //   429 quando acabou o limite do período (10 h) ou do dia
   sendPhotoDiagnosis(image, note = '', sessionId = null) {
     const formData = new FormData();
     formData.append('image', image);
