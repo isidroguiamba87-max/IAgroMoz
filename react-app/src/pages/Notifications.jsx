@@ -178,7 +178,7 @@ function Notifications() {
               </div>
             </div>
             <button onClick={() => markAllRead(notifs, setNotifs)}
-              className="text-xs text-green-600 font-semibold hover:underline">
+              className="tap text-xs text-green-600 font-semibold hover:underline">
               Marcar todas como lidas
             </button>
           </div>

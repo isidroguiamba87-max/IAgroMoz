@@ -155,7 +155,7 @@ function NegotiationChatThread({ chatId, title, subtitle, onBack }: NegotiationC
           messages.map(m => (
             <div key={m.id} className={`flex flex-col ${m.fromMe ? 'items-end' : 'items-start'}`}>
               {!m.fromMe && (
-                <span className="text-[11px] font-semibold text-gray-400 px-1 mb-0.5">{m.senderName || title}</span>
+                <span className="text-xs font-semibold text-gray-400 px-1 mb-0.5">{m.senderName || title}</span>
               )}
               <div className={`max-w-[75%] text-sm flex items-end gap-1.5 ${m.fromMe ? 'chat-user-message' : 'chat-ai-message'} ${m.pending ? 'opacity-60' : ''}`}>
                 <span>{m.content}</span>

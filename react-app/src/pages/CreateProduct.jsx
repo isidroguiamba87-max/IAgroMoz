@@ -284,7 +284,7 @@ function CreateProduct({ embedded = false }) {
                     <div key={i} className="relative">
                       <img src={src} alt={`Foto ${i + 1}`} className="w-full h-24 object-cover rounded-xl" />
                       {i === 0 && (
-                        <span className="absolute bottom-1 left-1 bg-black/60 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">Capa</span>
+                        <span className="absolute bottom-1 left-1 bg-black/60 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">Capa</span>
                       )}
                       <button type="button" onClick={() => removeImage(i)}
                         className="absolute top-1 right-1 bg-red-500 text-white w-6 h-6 rounded-full flex items-center justify-center shadow">

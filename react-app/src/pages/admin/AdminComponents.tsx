@@ -71,7 +71,7 @@ export function Badge({ status }) {
   }
 
   const [classes, label] = map[status] || ['bg-gray-100 text-gray-600', status || '—']
-  return <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold ${classes}`}>{label}</span>
+  return <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${classes}`}>{label}</span>
 }
 
 export function Table({ cols, rows, loading, empty = 'Sem dados.' }) {

@@ -231,7 +231,7 @@ function SellerDashboardLayout() {
                 <img src="/logo.png" alt="" className="w-10 h-10 object-contain flex-shrink-0" />
                 <span className="text-lg font-black text-gray-900 truncate">IAgroMoz</span>
               </div>
-              <button onClick={() => navigate(`${dashboardBase}/perfil`)} className="flex-shrink-0" title="O meu perfil">
+              <button onClick={() => navigate(`${dashboardBase}/perfil`)} className="tap flex-shrink-0" title="O meu perfil" aria-label="O meu perfil">
                 <Avatar name={fullName} foto={profile?.profile_photo} size="sm" />
               </button>
             </div>

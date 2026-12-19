@@ -178,7 +178,7 @@ function SellerDashboard() {
                             </div>
                             <div className="flex items-center gap-2 ml-3 flex-shrink-0">
                               <span className="text-sm font-black text-green-700">{fmt(tx.amount)} MZN</span>
-                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${cfg.color}`}>{cfg.label}</span>
+                              <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${cfg.color}`}>{cfg.label}</span>
                             </div>
                           </div>
                         )

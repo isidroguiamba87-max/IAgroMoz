@@ -109,7 +109,7 @@ function Register() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-0.5">
                     <p className="font-bold text-gray-900 text-sm">{t.title}</p>
-                    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${t.badgeColor}`}>{t.badge}</span>
+                    <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${t.badgeColor}`}>{t.badge}</span>
                   </div>
                   <p className="text-gray-500 text-xs leading-relaxed">{t.desc}</p>
                 </div>

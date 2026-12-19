@@ -174,17 +174,17 @@ function SellerDashboardOverview() {
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-3xl bg-green-700 text-white p-4">
             <div className="flex items-center justify-between mb-1">
-              <p className="text-[10px] uppercase tracking-wide opacity-80">Receita total</p>
-              <button onClick={() => setShowRevenue(v => !v)} className="text-white/70 hover:text-white flex-shrink-0">
+              <p className="text-xs uppercase tracking-wide opacity-80">Receita total</p>
+              <button onClick={() => setShowRevenue(v => !v)} className="tap text-white/70 hover:text-white flex-shrink-0" aria-label="Mostrar ou esconder a receita">
                 <i className={`bi ${showRevenue ? 'bi-eye' : 'bi-eye-slash'} text-sm`}></i>
               </button>
             </div>
             <p className="text-lg font-black truncate">{showRevenue ? `${formatMoney(payments.total_received)} MZN` : '••••••'}</p>
-            <button onClick={() => navigate(getDashboardPath('/pedidos'))} className="text-xs font-semibold opacity-90 mt-1">Ver pedidos →</button>
+            <button onClick={() => navigate(getDashboardPath('/pedidos'))} className="tap text-xs font-semibold opacity-90 mt-1">Ver pedidos →</button>
           </div>
           <button onClick={() => navigate(getDashboardPath('/pedidos'))}
             className="text-left rounded-3xl bg-amber-50 border border-amber-100 p-4">
-            <p className="text-[10px] uppercase tracking-wide text-amber-700 mb-1">Pedidos pendentes</p>
+            <p className="text-xs uppercase tracking-wide text-amber-700 mb-1">Pedidos pendentes</p>
             <p className="text-lg font-black text-amber-900">{pendingCount}</p>
             <p className="text-xs text-amber-700 font-semibold mt-1">Ver pedidos →</p>
           </button>
@@ -202,7 +202,7 @@ function SellerDashboardOverview() {
         <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-4">
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-sm font-bold text-gray-900">Pedidos recentes</h3>
-            <button onClick={() => navigate(getDashboardPath('/pedidos'))} className="text-xs text-green-600 font-semibold">Ver todos</button>
+            <button onClick={() => navigate(getDashboardPath('/pedidos'))} className="tap text-xs text-green-600 font-semibold">Ver todos</button>
           </div>
           {transactions.recent?.length > 0 ? (
             <>
@@ -241,7 +241,7 @@ function SellerDashboardOverview() {
         <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-4">
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-sm font-bold text-gray-900">Mensagens</h3>
-            <button onClick={() => navigate(getDashboardPath('/mensagens'))} className="text-xs text-green-600 font-semibold">Ver todas</button>
+            <button onClick={() => navigate(getDashboardPath('/mensagens'))} className="tap text-xs text-green-600 font-semibold">Ver todas</button>
           </div>
           {chats.length > 0 ? (
             <div>
@@ -302,13 +302,13 @@ function SellerDashboardOverview() {
                 <h3 className="text-base font-bold text-gray-900">Pedidos recentes</h3>
                 <p className="text-sm text-gray-500">Últimas reservas e vendas.</p>
               </div>
-              <button onClick={() => navigate(getDashboardPath('/pedidos'))} className="text-sm text-green-600 font-semibold hover:underline flex-shrink-0">Ver todos</button>
+              <button onClick={() => navigate(getDashboardPath('/pedidos'))} className="tap text-sm text-green-600 font-semibold hover:underline flex-shrink-0">Ver todos</button>
             </div>
             {transactions.recent?.length > 0 ? (
               <div className="overflow-x-auto -mx-2">
                 <table className="w-full text-sm min-w-[560px]">
                   <thead>
-                    <tr className="text-left text-[11px] text-gray-400 uppercase tracking-wide">
+                    <tr className="text-left text-xs text-gray-400 uppercase tracking-wide">
                       <th className="px-2 pb-3 font-semibold">Produto</th>
                       <th className="px-2 pb-3 font-semibold">Cliente</th>
                       <th className="px-2 pb-3 font-semibold">Valor</th>
@@ -354,7 +354,7 @@ function SellerDashboardOverview() {
           <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-base font-bold text-gray-900">Meus produtos</h3>
-              <button onClick={() => navigate(getDashboardPath('/produtos'))} className="text-sm text-green-600 font-semibold hover:underline">Ver todos</button>
+              <button onClick={() => navigate(getDashboardPath('/produtos'))} className="tap text-sm text-green-600 font-semibold hover:underline">Ver todos</button>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {myProducts.slice(0, 4).map(p => (

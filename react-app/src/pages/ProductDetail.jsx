@@ -529,8 +529,11 @@ function ProductDetail() {
                   <PhotoGallery images={productImages} alt={product.name || product.nome} />
                 </div>
               ) : (
-                <div className="w-full h-80 bg-gradient-to-br from-green-100 to-green-200 rounded-2xl flex items-center justify-center">
-                  <i className="bi bi-box-seam text-green-400" style={{fontSize:'5rem'}}></i>
+                // Sem foto: faixa baixa no telemóvel para o preço aparecer logo;
+                // no ecrã grande mantém a altura da coluna.
+                <div className="w-full h-28 md:h-80 bg-gradient-to-br from-green-100 to-green-200 rounded-2xl flex flex-col items-center justify-center gap-1">
+                  <i className="bi bi-box-seam text-green-400 text-4xl md:text-7xl"></i>
+                  <span className="text-xs text-green-700/70">Sem foto</span>
                 </div>
               )}
             </div>

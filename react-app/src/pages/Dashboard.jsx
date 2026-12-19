@@ -40,7 +40,7 @@ function StatCard({ icon, label, value, sub, color = "green", onClick }) {
 function Badge({ status }) {
   const map = { ACTIVE: ["bg-green-100 text-green-700","Activo"], INACTIVE: ["bg-gray-100 text-gray-600","Inactivo"], PENDING: ["bg-yellow-100 text-yellow-700","Pendente"], APPROVED: ["bg-green-100 text-green-700","Aprovado"], REJECTED: ["bg-red-100 text-red-700","Rejeitado"], RESERVED: ["bg-blue-100 text-blue-700","Reservado"], AWAITING_CONFIRMATION: ["bg-orange-100 text-orange-700","Ag. Confirmação"], PROCESSING: ["bg-cyan-100 text-cyan-700","Em Processamento"], IN_TRANSIT: ["bg-purple-100 text-purple-700","A Caminho"], COMPLETED: ["bg-green-100 text-green-700","Concluído"], CANCELLED: ["bg-red-100 text-red-700","Cancelado"], PENDING_VALIDATION: ["bg-yellow-100 text-yellow-700","Pendente"], VALIDATED: ["bg-green-100 text-green-700","Validada"], DISCARDED: ["bg-red-100 text-red-700","Descartada"], NORMAL: ["bg-gray-100 text-gray-700","Normal"], PRODUCER: ["bg-green-100 text-green-700","Produtor"], SELLER: ["bg-blue-100 text-blue-700","Vendedor"], ADMIN: ["bg-red-100 text-red-700","Admin"] }
   const [cls, label] = map[status] || ["bg-gray-100 text-gray-600", status]
-  return <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${cls}`}>{label}</span>
+  return <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${cls}`}>{label}</span>
 }
 
 // ─── Tabela genérica ──────────────────────────────────────────────────────────
@@ -98,7 +98,7 @@ function SellerSidebar({ active, setActive, userName, navigate }) {
         </div>
         <div className="min-w-0">
           <p className="text-sm font-bold text-white truncate">{userName}</p>
-          <span className="text-[10px] bg-green-600 text-white px-2 py-0.5 rounded-full font-semibold">Produtor Certificado</span>
+          <span className="text-xs bg-green-600 text-white px-2 py-0.5 rounded-full font-semibold">Produtor Certificado</span>
         </div>
       </div>
       <nav className="flex-1 px-3 py-4 space-y-0.5">
@@ -159,7 +159,7 @@ function OrderBadge({ status }) {
     PENDING:               ["bg-yellow-100 text-yellow-700","Pendente"],
   }
   const [cls, label] = map[status] || ["bg-gray-100 text-gray-600", status || "—"]
-  return <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${cls}`}>{label}</span>
+  return <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${cls}`}>{label}</span>
 }
 
 // ─── SECÇÃO: Visão Geral do Vendedor — Layout Mobile-First ────────────────────
@@ -253,7 +253,7 @@ function SellerOverviewPanel({ data, userName, userRole, navigate }) {
           ].map((item) => (
             <div key={item.label} className="flex flex-col items-center text-center">
               <span className={`text-xl font-black ${item.color}`}>{item.value}</span>
-              <span className="text-[10px] text-gray-400 leading-tight mt-0.5">{item.label}</span>
+              <span className="text-xs text-gray-400 leading-tight mt-0.5">{item.label}</span>
             </div>
           ))}
         </div>
@@ -268,23 +268,23 @@ function SellerOverviewPanel({ data, userName, userRole, navigate }) {
         <div className="grid grid-cols-4 gap-2">
           <div className="bg-green-600 rounded-xl p-3 text-center col-span-1">
             <p className="text-white font-black text-base leading-tight">{revenue > 0 ? `${Number(revenue).toLocaleString("pt-MZ")}` : "0"}</p>
-            <p className="text-green-100 text-[10px] font-medium mt-0.5">MT</p>
-            <p className="text-green-200 text-[10px] mt-1 leading-tight">Vendas totais</p>
+            <p className="text-green-100 text-xs font-medium mt-0.5">MT</p>
+            <p className="text-green-200 text-xs mt-1 leading-tight">Vendas totais</p>
           </div>
           <div className="bg-gray-50 rounded-xl p-3 text-center">
             <p className="text-gray-800 font-black text-base">{t.total || 0}</p>
-            <p className="text-gray-400 text-[10px] mt-1 leading-tight">Pedidos</p>
+            <p className="text-gray-400 text-xs mt-1 leading-tight">Pedidos</p>
           </div>
           <div className="bg-gray-50 rounded-xl p-3 text-center">
             <p className="text-gray-800 font-black text-base">{t.by_status?.IN_TRANSIT || t.by_status?.COMPLETED || 0}</p>
-            <p className="text-gray-400 text-[10px] mt-1 leading-tight">Entregas</p>
+            <p className="text-gray-400 text-xs mt-1 leading-tight">Entregas</p>
           </div>
           <div className="bg-gray-50 rounded-xl p-3 text-center">
             <div className="flex items-center justify-center gap-0.5">
               <p className="text-gray-800 font-black text-base">{r.average_as_seller ? Number(r.average_as_seller).toFixed(1) : "—"}</p>
               {r.average_as_seller > 0 && <i className="bi bi-star-fill text-yellow-400 text-xs"></i>}
             </div>
-            <p className="text-gray-400 text-[10px] mt-1 leading-tight">Avaliação</p>
+            <p className="text-gray-400 text-xs mt-1 leading-tight">Avaliação</p>
           </div>
         </div>
       </div>
@@ -305,7 +305,7 @@ function SellerOverviewPanel({ data, userName, userRole, navigate }) {
           <MiniSparkline data={salesData} color="#16a34a" height={80} />
         </div>
         {salesData && salesData.length > 1 && (
-          <div className="flex justify-between text-[10px] text-gray-400 mt-1 px-1">
+          <div className="flex justify-between text-xs text-gray-400 mt-1 px-1">
             <span>{salesData[0]?.date?.slice(5) || ""}</span>
             <span>{salesData[salesData.length - 1]?.date?.slice(5) || ""}</span>
           </div>
@@ -343,7 +343,7 @@ function SellerOverviewPanel({ data, userName, userRole, navigate }) {
                   <p className="text-gray-800 font-bold text-xs mt-1">
                     {order.amount ? `${Number(order.amount).toLocaleString("pt-MZ")} MT` : "—"}
                   </p>
-                  <p className="text-gray-400 text-[10px]">
+                  <p className="text-gray-400 text-xs">
                     {order.created_at ? new Date(order.created_at).toLocaleDateString("pt-PT", { day: "2-digit", month: "short" }) : ""}
                   </p>
                 </div>
@@ -381,23 +381,23 @@ function SellerOverviewPanel({ data, userName, userRole, navigate }) {
         <div className="grid grid-cols-4 gap-2">
           <div className="bg-gray-50 rounded-xl p-3 text-center">
             <p className="text-green-600 font-black text-sm leading-tight">{revenue > 0 ? `${Number(revenue).toLocaleString("pt-MZ")}` : "0"}</p>
-            <p className="text-green-500 text-[9px] font-bold">MT</p>
-            <p className="text-gray-400 text-[10px] mt-1 leading-tight">Vendas totais</p>
+            <p className="text-green-500 text-xs font-bold">MT</p>
+            <p className="text-gray-400 text-xs mt-1 leading-tight">Vendas totais</p>
           </div>
           <div className="bg-gray-50 rounded-xl p-3 text-center">
             <p className="text-gray-800 font-black text-base">{t.total || 0}</p>
-            <p className="text-gray-400 text-[10px] mt-1 leading-tight">Pedidos</p>
+            <p className="text-gray-400 text-xs mt-1 leading-tight">Pedidos</p>
           </div>
           <div className="bg-gray-50 rounded-xl p-3 text-center">
             <p className="text-gray-800 font-black text-base">{(t.by_status?.IN_TRANSIT || 0) + (t.by_status?.COMPLETED || 0)}</p>
-            <p className="text-gray-400 text-[10px] mt-1 leading-tight">Entregas</p>
+            <p className="text-gray-400 text-xs mt-1 leading-tight">Entregas</p>
           </div>
           <div className="bg-gray-50 rounded-xl p-3 text-center">
             <div className="flex items-center justify-center gap-0.5">
               <p className="text-gray-800 font-black text-base">{r.average_as_seller ? Number(r.average_as_seller).toFixed(1) : "—"}</p>
               {r.average_as_seller > 0 && <i className="bi bi-star-fill text-yellow-400 text-xs"></i>}
             </div>
-            <p className="text-gray-400 text-[10px] mt-1 leading-tight">Avaliação</p>
+            <p className="text-gray-400 text-xs mt-1 leading-tight">Avaliação</p>
           </div>
         </div>
       </div>
@@ -418,7 +418,7 @@ function SellerOverviewPanel({ data, userName, userRole, navigate }) {
           <MiniSparkline data={salesData} color="#16a34a" height={100} />
         </div>
         {salesData && salesData.length > 1 && (
-          <div className="flex justify-between text-[10px] text-gray-400 mt-1 px-1">
+          <div className="flex justify-between text-xs text-gray-400 mt-1 px-1">
             <span>{salesData[0]?.date?.slice(5) || ""}</span>
             <span>{salesData[salesData.length - 1]?.date?.slice(5) || ""}</span>
           </div>
@@ -442,7 +442,7 @@ function SellerOverviewPanel({ data, userName, userRole, navigate }) {
           ].map((item) => (
             <div key={item.label} className="text-center">
               <p className={`font-black text-xl ${item.color}`}>{item.value}</p>
-              <p className="text-gray-400 text-[10px] mt-0.5 leading-tight">{item.label}</p>
+              <p className="text-gray-400 text-xs mt-0.5 leading-tight">{item.label}</p>
             </div>
           ))}
         </div>
@@ -650,7 +650,7 @@ function AdminSidebar({ active, setActive, userName, navigate }) {
         </div>
         <div className="min-w-0">
           <p className="text-sm font-bold text-white truncate">{userName}</p>
-          <span className="text-[10px] bg-green-600 text-white px-2 py-0.5 rounded-full font-semibold">Administrador</span>
+          <span className="text-xs bg-green-600 text-white px-2 py-0.5 rounded-full font-semibold">Administrador</span>
         </div>
       </div>
       <nav className="flex-1 px-3 py-4 space-y-0.5">

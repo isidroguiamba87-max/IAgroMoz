@@ -730,7 +730,7 @@ function Techniques() {
 
                 <button
                   onClick={() => navigate(`/technique/${t.id}`)}
-                  className="w-full text-green-600 hover:text-green-700 font-semibold text-sm flex items-center justify-center gap-1"
+                  className="w-full py-2.5 text-green-600 hover:text-green-700 font-semibold text-sm flex items-center justify-center gap-1"
                 >
                   Ver detalhes <i className="bi bi-arrow-right"></i>
                 </button>

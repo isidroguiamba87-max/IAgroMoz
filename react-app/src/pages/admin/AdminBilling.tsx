@@ -23,7 +23,7 @@ const STATUS_TONE: Record<string, string> = {
 function Chip({ status }: { status: string }) {
   const tone = ORDER_STATUS[status]?.tone || STATUS_TONE[status] || 'gray'
   const label = ORDER_STATUS[status]?.label || status
-  return <span className={`inline-flex px-2.5 py-1 rounded-full text-[11px] font-semibold ${TONE_CLASSES[tone]}`}>{label}</span>
+  return <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${TONE_CLASSES[tone]}`}>{label}</span>
 }
 
 function errText(err: any, fallback: string) {
