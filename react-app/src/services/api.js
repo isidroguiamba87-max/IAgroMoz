@@ -848,15 +848,6 @@ class APIService {
     return this.post(`/marketplace/transactions/${id}/conclude/`);
   }
 
-  updateTransaction(id, data) {
-    return this.put(`/marketplace/transactions/${id}/`, data);
-  }
-
-  // Partilha do WhatsApp do comprador — só permitido em AWAITING_PAYMENT
-  shareTransactionContact(id, whatsapp) {
-    return this.post(`/marketplace/transactions/${id}/contact/`, { whatsapp });
-  }
-
   // ─── Marketplace — Chat de Negociação ────────────────────────────────────────
   // O chat só existe depois do vendedor confirmar a reserva (RESERVED →
   // AWAITING_PAYMENT via confirmTransaction) — é o backend quem o cria nesse

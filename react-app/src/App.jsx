@@ -9,6 +9,15 @@ import ProtectedRoute from './components/ProtectedRoute'
 import { RouteErrorBoundaryWithNav } from './components/RouteErrorBoundary'
 import { captureError } from './utils/errorTracking'
 import { FEATURE_PLANOS } from './config/features'
+import { getDashboardBasePath } from './utils/dashboardPaths'
+
+// Links antigos para /dashboard levam ao painel certo de cada perfil.
+function OldDashboardRedirect() {
+  const role = (localStorage.getItem('userRole') || '').toLowerCase()
+  if (role === 'admin') return <Navigate replace to="/admin/overview" />
+  if (role === 'producer' || role === 'seller') return <Navigate replace to={getDashboardBasePath(role)} />
+  return <Navigate replace to="/feed" />
+}
 import { EntitlementsProvider } from './context/EntitlementsContext'
 import PlanLimitModal from './components/PlanLimitModal'
 import PlanExpiryBanner from './components/PlanExpiryBanner'
@@ -20,7 +29,6 @@ const Register = lazy(() => import('./pages/Register'))
 const RegisterNormal = lazy(() => import('./pages/RegisterNormal'))
 const RegisterProducer = lazy(() => import('./pages/RegisterProducer'))
 const RegisterSeller = lazy(() => import('./pages/RegisterSeller'))
-const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Feed = lazy(() => import('./pages/Feed'))
 const PostDetail = lazy(() => import('./pages/PostDetail'))
 const CreatePost = lazy(() => import('./pages/CreatePost'))
@@ -201,7 +209,8 @@ function App() {
           </Route>
           <Route path="/seller-dashboard" element={<Navigate replace to="/seller/dashboard" />} />
           <Route path="/producer-dashboard" element={<Navigate replace to="/producer/dashboard" />} />
-          <Route path="/dashboard" element={<ProtectedRoute allowedRoles={['admin', 'seller', 'producer']}><Dashboard /></ProtectedRoute>} />
+          {/* O Dashboard antigo foi substituído pelo /admin e pelos painéis do produtor e do vendedor */}
+          <Route path="/dashboard" element={<OldDashboardRedirect />} />
           <Route path="/admin/*" element={<ProtectedRoute adminOnly><AdminPanel /></ProtectedRoute>} />
           {/* Planos e pagamentos — só existem com VITE_FEATURE_PLANOS=true */}
           {FEATURE_PLANOS && <Route path="/planos" element={<AdminRouteBlocker><ProtectedRoute><RouteErrorBoundaryWithNav><Plans /></RouteErrorBoundaryWithNav></ProtectedRoute></AdminRouteBlocker>} />}

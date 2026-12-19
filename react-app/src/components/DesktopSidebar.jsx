@@ -76,7 +76,7 @@ function DesktopSidebar() {
     { path: '/minhas-reservas', icon: 'bi-cart3',      label: 'Minhas Reservas', badge: activeReservations, roles: ['user', 'seller', 'admin'] },
     { path: dashboardPath,     icon: 'bi-speedometer2', label: dashboardLabel, roles: ['seller', 'producer'] },
     { path: '/profile',        icon: 'bi-person-fill',   label: 'Meu Perfil',    roles: ['user', 'seller', 'producer', 'admin'] },
-    { path: '/dashboard',      icon: 'bi-graph-up',      label: 'Dashboard',     roles: ['admin'] },
+    { path: '/admin/overview',      icon: 'bi-graph-up',      label: 'Dashboard',     roles: ['admin'] },
   ]
   const filterByRole = (items) => items.filter(i => i.roles.includes(userRole))
 

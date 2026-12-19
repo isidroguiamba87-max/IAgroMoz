@@ -2,6 +2,7 @@ import { lazy, Suspense, useMemo } from 'react'
 import { NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import AdminOverview from './AdminOverview'
 import AdminUsers from './AdminUsers'
+import AdminUpgrades from './AdminUpgrades'
 import AdminProducts from './AdminProducts'
 import AdminPosts from './AdminPosts'
 import AdminTechniques from './AdminTechniques'
@@ -16,6 +17,7 @@ const AdminBilling = FEATURE_PLANOS ? lazy(() => import('./AdminBilling')) : nul
 const MENU_ITEMS = [
   { to: 'overview', label: 'Dashboard', icon: 'bi-grid-fill' },
   { to: 'users', label: 'Utilizadores', icon: 'bi-people-fill' },
+  { to: 'upgrades', label: 'Pedidos para Produtor', icon: 'bi-person-up' },
   { to: 'products', label: 'Mercado (Produtos)', icon: 'bi-box-seam' },
   { to: 'posts', label: 'Feed & Conteúdo', icon: 'bi-file-text-fill' },
   { to: 'techniques', label: 'Técnicas Agrícolas', icon: 'bi-book-fill' },
@@ -95,6 +97,7 @@ function AdminPanel() {
             <Route index element={<Navigate to="overview" replace />} />
             <Route path="overview" element={<AdminOverview />} />
             <Route path="users" element={<AdminUsers />} />
+            <Route path="upgrades" element={<AdminUpgrades />} />
             <Route path="products" element={<AdminProducts />} />
             <Route path="posts" element={<AdminPosts />} />
             <Route path="techniques" element={<AdminTechniques />} />
