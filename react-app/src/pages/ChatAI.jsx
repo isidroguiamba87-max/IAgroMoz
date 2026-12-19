@@ -7,6 +7,8 @@ import MobileNav from "../components/MobileNav"
 import LoadingPlant from "../components/LoadingPlant"
 import api from "../services/api"
 import { useAuth } from "../context/AuthContext"
+import { compressImage } from "../utils/compressImage"
+import { resolveMediaUrl } from "../utils/normalizers"
 
 const TIPS = [
   { icon: "bi-flower1", text: "Como plantar milho?" },
@@ -17,6 +19,8 @@ const TIPS = [
 
 // O backend recusa mensagens maiores (cada pergunta custa uma chamada ao Gemini).
 const MAX_MESSAGE_LENGTH = 2000
+// Com foto, o texto é uma descrição curta do que o agricultor vê.
+const MAX_NOTE_LENGTH = 500
 
 function ChatAI() {
   const navigate = useNavigate()
@@ -47,6 +51,9 @@ function ChatAI() {
   const [input, setInput] = useState("")
   const [isTyping, setIsTyping] = useState(false)
   const [selectedImage, setSelectedImage] = useState(null)
+  const [selectedFile, setSelectedFile] = useState(null)
+  // Limite mensal de diagnósticos por foto: { used, limit, remaining } (limit null = sem limite)
+  const [quota, setQuota] = useState(null)
   const [loading, setLoading] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
   const fileInputRef = useRef(null)
@@ -56,7 +63,12 @@ function ChatAI() {
   // Um visitante pode abrir o chat e escrever, mas o histórico é privado —
   // só carrega sessões quando há sessão iniciada (e também ao entrar sem
   // sair da página, para retomar o estado depois de autenticar).
-  useEffect(() => { if (isLoggedIn) loadSessions() }, [isLoggedIn])
+  useEffect(() => { if (isLoggedIn) { loadSessions(); loadQuota() } }, [isLoggedIn])
+
+  const loadQuota = async () => {
+    try { setQuota(await api.getPhotoDiagnosisQuota()) } catch (_) { setQuota(null) }
+  }
+  const noDiagnosesLeft = quota?.limit != null && quota.remaining === 0
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }, [messages, isTyping])
@@ -103,24 +115,34 @@ function ChatAI() {
       } catch { return }
     }
     const img = selectedImage
+    const file = selectedFile
     setMessages(p => [...p, {
-      message_id: Date.now(), message: msg,
+      message_id: Date.now(), message: msg || (file ? "Diagnóstico por foto" : ""),
       photo: img, is_bot: false, timestamp: new Date().toISOString()
     }])
     setInput("")
     setSelectedImage(null)
+    setSelectedFile(null)
     setIsTyping(true)
-    if (messages.length === 0 && msg.trim()) {
-      const t = msg.trim().split(/\s+/).slice(0, 8).join(" ")
+    if (messages.length === 0) {
+      const t = msg.trim() ? msg.trim().split(/\s+/).slice(0, 8).join(" ") : "Diagnóstico por foto"
       // Atualizar título localmente; não chamar o endpoint de patch (alguns backends não expõem PATCH)
       setSessions(p => p.map(s => s.session_id === sid ? { ...s, title: t } : s))
     }
     try {
-      const blob = img ? await fetch(img).then(r => r.blob()) : null
-      const res = await api.sendChatMessage(msg || "Analisando imagem...", sid, blob)
-      const bot = Array.isArray(res) ? res.find(m => m.is_bot) : (res && res.is_bot !== undefined ? res : null)
-      if (bot) setMessages(p => [...p, bot])
+      if (file) {
+        // Foto → diagnóstico (POST /chat/diagnose/), com limite mensal.
+        const res = await api.sendPhotoDiagnosis(file, msg.trim(), sid)
+        const bot = res?.messages?.find(m => m.is_bot)
+        if (bot) setMessages(p => [...p, bot])
+        if (res?.quota) setQuota(res.quota)
+      } else {
+        const res = await api.sendChatMessage(msg, sid)
+        const bot = Array.isArray(res) ? res.find(m => m.is_bot) : (res && res.is_bot !== undefined ? res : null)
+        if (bot) setMessages(p => [...p, bot])
+      }
     } catch (e) {
+      if (e?.data?.quota) setQuota(e.data.quota)
       console.error(e)
       // Antes o erro ficava só na consola e a pergunta ficava sem resposta.
       const detail = e?.data?.error || e?.data?.detail
@@ -134,12 +156,22 @@ function ChatAI() {
     finally { setIsTyping(false) }
   }
 
-  const handleImg = (e) => {
+  const handleImg = async (e) => {
     const f = e.target.files[0]
+    e.target.value = ''   // permite escolher a mesma foto outra vez
     if (!f) return
+    // Reduz no telemóvel antes de enviar: menos dados numa rede fraca.
+    const small = await compressImage(f, { maxSide: 1280, quality: 0.75 })
+    setSelectedFile(small)
     const r = new FileReader()
     r.onloadend = () => setSelectedImage(r.result)
-    r.readAsDataURL(f)
+    r.readAsDataURL(small)
+  }
+
+  const openCamera = () => {
+    if (!requireAuth(openCamera, 'Entra na tua conta para fazer um diagnóstico por foto.')) return
+    if (noDiagnosesLeft) return
+    fileInputRef.current?.click()
   }
 
   const title = sessions.find(s => s.session_id === currentSession)?.titulo || "Chat IA"
@@ -209,7 +241,7 @@ function ChatAI() {
                     message={msg.message || msg.mensagem} 
                     isAI={msg.is_bot}
                     timestamp={new Date(msg.timestamp).toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" })}
-                    image={msg.photo || msg.fotografia} 
+                    image={msg.photo || resolveMediaUrl(msg.image) || msg.fotografia} 
                   />
                 ))}
                 {isTyping && <TypingIndicator />}
@@ -223,26 +255,40 @@ function ChatAI() {
         <div className="bg-white border-t border-gray-100 px-4 py-3 flex-shrink-0 pb-safe">
           <div className="max-w-2xl mx-auto">
             {selectedImage && (
-              <div className="mb-2 relative inline-block">
-                <img src={selectedImage} alt="Preview" className="h-14 w-14 object-cover rounded-xl border-2 border-green-400" />
-                <button onClick={() => setSelectedImage(null)}
-                  className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full text-xs flex items-center justify-center">
-                  <i className="bi bi-x"></i>
-                </button>
+              <div className="mb-2 flex items-center gap-3">
+                <div className="relative inline-block flex-shrink-0">
+                  <img src={selectedImage} alt="Foto para diagnóstico" className="h-14 w-14 object-cover rounded-xl border-2 border-green-400" />
+                  <button onClick={() => { setSelectedImage(null); setSelectedFile(null) }} aria-label="Retirar foto"
+                    className="tap absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white rounded-full text-xs flex items-center justify-center">
+                    <i className="bi bi-x"></i>
+                  </button>
+                </div>
+                <p className="text-xs text-gray-500">Diga o que vê (opcional) e envie para o diagnóstico.</p>
               </div>
+            )}
+            {isLoggedIn && quota && (
+              <p className={`text-xs mb-1.5 px-1 ${noDiagnosesLeft ? 'text-amber-700' : 'text-gray-500'}`}>
+                <i className="bi bi-camera mr-1"></i>
+                {quota.limit == null
+                  ? 'Diagnósticos por foto: sem limite'
+                  : noDiagnosesLeft
+                    ? `Já usou os ${quota.limit} diagnósticos por foto deste mês. Pode continuar a perguntar por texto.`
+                    : `Diagnósticos por foto: ${quota.remaining} de ${quota.limit} este mês`}
+              </p>
             )}
             <div className="flex items-end gap-2 bg-gray-50 rounded-3xl px-4 py-2 border border-gray-200 focus-within:border-green-400 focus-within:ring-2 focus-within:ring-green-100 transition-all">
               <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImg} className="hidden" />
-              <button onClick={() => fileInputRef.current?.click()}
-                className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-600 hover:bg-green-200 flex-shrink-0 mb-0.5">
+              <button onClick={openCamera} disabled={noDiagnosesLeft}
+                aria-label="Diagnóstico por foto" title="Diagnóstico por foto"
+                className="tap w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-600 hover:bg-green-200 flex-shrink-0 mb-0.5 disabled:opacity-40">
                 <i className="bi bi-camera text-sm"></i>
               </button>
               <textarea 
                 value={input} 
-                maxLength={MAX_MESSAGE_LENGTH}
+                maxLength={selectedFile ? MAX_NOTE_LENGTH : MAX_MESSAGE_LENGTH}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); doSend() } }}
-                placeholder="Pergunta sobre agricultura..."
+                placeholder={selectedFile ? "O que vê na planta? (opcional)" : "Pergunta sobre agricultura..."}
                 className="flex-1 bg-transparent text-sm text-gray-800 placeholder-gray-400 resize-none focus:outline-none py-1.5"
                 rows={1} 
                 style={{ minHeight: "36px", maxHeight: "100px" }} 
