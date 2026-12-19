@@ -2,6 +2,13 @@ import { API_MEDIA } from '../config/api'
 
 // ─── Transações ───────────────────────────────────────────────────────────────
 
+// Backends antigos devolvem o email quando a conta não tem nome. O email de
+// uma pessoa não deve aparecer a outra, por isso troca-se pelo texto genérico.
+export function hideEmailName(name, fallback) {
+  if (!name || String(name).includes('@')) return fallback
+  return name
+}
+
 export function normTx(tx) {
   return {
     id:                     tx.id,
@@ -14,14 +21,14 @@ export function normTx(tx) {
     amount:                 tx.amount || tx.total_price || tx.price || '0',
     created_at:             tx.created_at || tx.criado_em || '',
     buyer_id:               tx.buyer?.id ?? tx.buyer_id ?? (typeof tx.buyer === 'object' ? null : tx.buyer ?? null),
-    buyer_name:             tx.buyer_name || (tx.buyer?.first_name ? `${tx.buyer.first_name} ${tx.buyer.last_name || ''}`.trim() : null) || 'Comprador',
+    buyer_name:             hideEmailName(tx.buyer_name || (tx.buyer?.first_name ? `${tx.buyer.first_name} ${tx.buyer.last_name || ''}`.trim() : null), 'Comprador'),
     seller_id:              tx.seller?.id ?? tx.seller_id ?? tx.product?.seller?.id ?? tx.product?.seller_id ?? (typeof tx.seller === 'object' ? null : tx.seller ?? null),
-    seller_name:            tx.seller_name || (tx.seller?.first_name ? `${tx.seller.first_name} ${tx.seller.last_name || ''}`.trim() : null) || 'Vendedor',
+    seller_name:            hideEmailName(tx.seller_name || (tx.seller?.first_name ? `${tx.seller.first_name} ${tx.seller.last_name || ''}`.trim() : null), 'Vendedor'),
     // ID do PERFIL de vendedor/produtor (não o user.id) — é o que a API espera em
     // POST /marketplace/ratings/{seller_id}/rate_seller/. Distinto de seller_id acima,
     // que compara contra localStorage.userId (um user.id) para saber "sou eu o vendedor?".
     seller_profile_id:      tx.product?.seller?.id ?? tx.product?.producer?.id ?? tx.seller_profile_id ?? tx.producer_profile_id ?? null,
-    buyer_contact_name:     tx.buyer_contact_name || tx.buyer_name || '',
+    buyer_contact_name:     hideEmailName(tx.buyer_contact_name || tx.buyer_name, ''),
     buyer_contact_phone:    tx.buyer_contact_phone || tx.buyer_phone || tx.buyer?.contact || '',
     buyer_contact_whatsapp: tx.buyer_contact_whatsapp || tx.buyer_contact_phone || tx.buyer_phone || tx.buyer?.contact || '',
     buyer_whatsapp:         tx.buyer_whatsapp || '',

@@ -223,12 +223,24 @@ class APIService {
 
   // ─── Clear auth ──────────────────────────────────────────────────────────────
 
+  // Apaga os tokens e todos os dados do utilizador guardados no aparelho
+  // (userEmail, userContact, userNuit, userStoreAddress…). Antes, a sessão
+  // expirada deixava o NUIT, o contacto e as moradas no localStorage.
+  _removeUserData() {
+    try {
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('refresh_token');
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && /^user[A-Z]/.test(k)) keys.push(k);
+      }
+      keys.forEach(k => localStorage.removeItem(k));
+    } catch { /* localStorage indisponível */ }
+  }
+
   _clearAuth() {
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('refresh_token');
-    localStorage.removeItem('userRole');
-    localStorage.removeItem('userId');
-    localStorage.removeItem('userName');
+    this._removeUserData();
     window.dispatchEvent(new CustomEvent('auth-changed'));
   }
 
@@ -326,10 +338,7 @@ class APIService {
     } catch (error) {
       console.error('Erro ao fazer logout:', error);
     } finally {
-      localStorage.removeItem('access_token');
-      localStorage.removeItem('refresh_token');
-      localStorage.removeItem('userRole');
-      window.dispatchEvent(new CustomEvent('auth-changed'));
+      this._clearAuth();
     }
   }
 

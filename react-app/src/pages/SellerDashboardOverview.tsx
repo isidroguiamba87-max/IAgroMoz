@@ -4,7 +4,7 @@ import api from '../services/api'
 import Avatar from '../components/Avatar'
 import { useSellerProfile } from '../context/SellerProfileContext'
 import { getDashboardPath } from '../utils/dashboardPaths'
-import { resolveMediaUrl, resolveProductPhoto, normNegotiationChat } from '../utils/normalizers'
+import { resolveMediaUrl, resolveProductPhoto, normNegotiationChat, hideEmailName } from '../utils/normalizers'
 
 // ─── Estado da transação → pill colorida (mesmo vocabulário do TransactionCard) ──
 const STATUS_STYLE = {
@@ -219,7 +219,7 @@ function SellerDashboardOverview() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold text-gray-900 truncate">{tx.product_name}</p>
-                      <p className="text-xs text-gray-400 truncate">{tx.buyer_name}</p>
+                      <p className="text-xs text-gray-400 truncate">{hideEmailName(tx.buyer_name, 'Comprador')}</p>
                     </div>
                     <div className="text-right flex-shrink-0">
                       <p className="text-sm font-bold text-green-700 whitespace-nowrap">{Number(tx.amount || 0).toFixed(2)} MZN</p>
@@ -331,7 +331,7 @@ function SellerDashboardOverview() {
                             <span className="font-semibold text-gray-900 truncate">{tx.product_name}</span>
                           </div>
                         </td>
-                        <td className="px-2 py-3 text-gray-600 truncate max-w-[9rem]">{tx.buyer_name}</td>
+                        <td className="px-2 py-3 text-gray-600 truncate max-w-[9rem]">{hideEmailName(tx.buyer_name, 'Comprador')}</td>
                         <td className="px-2 py-3 font-bold text-green-700 whitespace-nowrap">{Number(tx.amount || 0).toFixed(2)} MZN</td>
                         <td className="px-2 py-3"><StatusPill status={tx.status} /></td>
                         <td className="px-2 py-3 text-right">

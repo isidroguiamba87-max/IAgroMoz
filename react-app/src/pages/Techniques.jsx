@@ -588,11 +588,15 @@ function Techniques() {
             <div className="w-20 h-20 rounded-full bg-purple-100 flex items-center justify-center mx-auto mb-4">
               <i className="bi bi-book text-4xl text-purple-400"></i>
             </div>
-            <p className="text-gray-700 font-semibold text-lg mb-2">Nenhuma técnica publicada</p>
+            {/* Sem sessão o backend responde 401: a lista vazia não quer dizer
+                que não haja técnicas, por isso o título pede login. */}
+            <p className="text-gray-700 font-semibold text-lg mb-2">
+              {token ? 'Nenhuma técnica publicada' : 'Entre para ver as técnicas'}
+            </p>
             <p className="text-gray-500 text-sm mb-6">
               {token
                 ? 'Sê o primeiro a partilhar uma técnica agrícola com a comunidade.'
-                : 'Faz login para ver e publicar técnicas agrícolas.'}
+                : 'As técnicas da comunidade são só para quem tem conta. Faz login para ver e publicar.'}
             </p>
             {token ? (
               <button
