@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   normTx,
+  hideEmailName,
   normProduct,
   normalizeUserDisplayName,
   extractAuthorName,
@@ -170,5 +171,18 @@ describe('extractApiErrorMessage', () => {
 
   it('usa fallback fornecido quando err é nulo', () => {
     expect(extractApiErrorMessage(null, 'Erro desconhecido.')).toBe('Erro desconhecido.')
+  })
+})
+
+describe('hideEmailName', () => {
+  it('troca um email pelo texto genérico', () => {
+    expect(hideEmailName('vitima@t.test', 'Comprador')).toBe('Comprador')
+    expect(normTx({ id: 1, buyer_name: 'vitima@t.test' }).buyer_name).toBe('Comprador')
+  })
+  it('mantém um nome normal', () => {
+    expect(hideEmailName('Ana Tembe', 'Comprador')).toBe('Ana Tembe')
+  })
+  it('usa o texto genérico quando não há nome', () => {
+    expect(hideEmailName('', 'Vendedor')).toBe('Vendedor')
   })
 })

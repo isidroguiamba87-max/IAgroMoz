@@ -427,6 +427,8 @@ function Feed() {
               ) : (
                 <>
                   <button onClick={handleCreatePost} className="w-9 h-9 rounded-full bg-green-600 flex items-center justify-center shadow-lg shadow-green-200"><i className="bi bi-plus-lg text-white font-bold"></i></button>
+                  {/* No telemóvel a barra de baixo do comprador não tem sino: o acesso às notificações fica aqui. */}
+                  <button onClick={() => navigate('/notifications')} aria-label="Notificações" className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center"><i className="bi bi-bell text-gray-700"></i></button>
                   <button onClick={() => navigate('/profile')} className="flex-shrink-0">
                     <Avatar name={localStorage.getItem('userName')} size="sm" />
                   </button>

@@ -8,6 +8,10 @@ import AdminRouteBlocker from './components/AdminRouteBlocker'
 import ProtectedRoute from './components/ProtectedRoute'
 import { RouteErrorBoundaryWithNav } from './components/RouteErrorBoundary'
 import { captureError } from './utils/errorTracking'
+import { FEATURE_PLANOS } from './config/features'
+import { EntitlementsProvider } from './context/EntitlementsContext'
+import PlanLimitModal from './components/PlanLimitModal'
+import PlanExpiryBanner from './components/PlanExpiryBanner'
 
 const Landing = lazy(() => import('./pages/Landing'))
 const Login = lazy(() => import('./pages/Login'))
@@ -41,6 +45,12 @@ const SellerDashboardPurchases = lazy(() => import('./pages/SellerDashboardPurch
 const SellerDashboardNotifications = lazy(() => import('./pages/SellerDashboardNotifications'))
 const SellerDashboardProfile = lazy(() => import('./pages/SellerDashboardProfile'))
 const SellerDashboardMessages = lazy(() => import('./pages/SellerDashboardMessages'))
+// Com FEATURE_PLANOS desligado estes módulos nem entram no build (nem no precache da PWA)
+const Plans = FEATURE_PLANOS ? lazy(() => import('./pages/planos/Plans')) : null
+const Checkout = FEATURE_PLANOS ? lazy(() => import('./pages/planos/Checkout')) : null
+const OrderPage = FEATURE_PLANOS ? lazy(() => import('./pages/planos/OrderPage')) : null
+const MyOrders = FEATURE_PLANOS ? lazy(() => import('./pages/planos/MyOrders')) : null
+const NewOrganization = FEATURE_PLANOS ? lazy(() => import('./pages/planos/NewOrganization')) : null
 
 class ErrorBoundary extends Component {
   constructor(props) {
@@ -110,8 +120,11 @@ function App() {
       <ErrorBoundary>
         <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <AuthProvider>
+        <EntitlementsProvider>
           <ServerLoadingOverlay visible={serverLoading} />
           <AuthWallModal />
+          {FEATURE_PLANOS && <PlanLimitModal />}
+          {FEATURE_PLANOS && <PlanExpiryBanner />}
           {globalError && (
             <div className="fixed right-4 top-4 z-50 w-full max-w-sm">
               <div className="rounded-2xl border border-red-200 bg-red-50 p-4 shadow-xl">
@@ -155,7 +168,7 @@ function App() {
           {/* Rotas que requerem login */}
           <Route path="/profile" element={<AdminRouteBlocker><ProtectedRoute><Profile /></ProtectedRoute></AdminRouteBlocker>} />
           <Route path="/profile/:id" element={<AdminRouteBlocker><Profile /></AdminRouteBlocker>} />
-          <Route path="/notifications" element={<AdminRouteBlocker><ProtectedRoute allowedRoles={['seller', 'producer', 'admin']}><Notifications /></ProtectedRoute></AdminRouteBlocker>} />
+          <Route path="/notifications" element={<AdminRouteBlocker><ProtectedRoute allowedRoles={['user', 'seller', 'producer', 'admin']}><Notifications /></ProtectedRoute></AdminRouteBlocker>} />
           <Route path="/create-post" element={<AdminRouteBlocker><ProtectedRoute allowedRoles={['user', 'seller', 'producer', 'admin']}><CreatePost /></ProtectedRoute></AdminRouteBlocker>} />
           <Route path="/create-product" element={<AdminRouteBlocker><ProtectedRoute allowedRoles={['seller', 'producer', 'admin']}><CreateProduct /></ProtectedRoute></AdminRouteBlocker>} />
           <Route path="/transactions/*" element={<AdminRouteBlocker><ProtectedRoute allowedRoles={['user', 'seller', 'producer', 'admin']}><Navigate replace to="/minhas-reservas" /></ProtectedRoute></AdminRouteBlocker>} />
@@ -190,8 +203,15 @@ function App() {
           <Route path="/producer-dashboard" element={<Navigate replace to="/producer/dashboard" />} />
           <Route path="/dashboard" element={<ProtectedRoute allowedRoles={['admin', 'seller', 'producer']}><Dashboard /></ProtectedRoute>} />
           <Route path="/admin/*" element={<ProtectedRoute adminOnly><AdminPanel /></ProtectedRoute>} />
+          {/* Planos e pagamentos — só existem com VITE_FEATURE_PLANOS=true */}
+          {FEATURE_PLANOS && <Route path="/planos" element={<AdminRouteBlocker><ProtectedRoute><RouteErrorBoundaryWithNav><Plans /></RouteErrorBoundaryWithNav></ProtectedRoute></AdminRouteBlocker>} />}
+          {FEATURE_PLANOS && <Route path="/planos/confirmar" element={<AdminRouteBlocker><ProtectedRoute><RouteErrorBoundaryWithNav><Checkout /></RouteErrorBoundaryWithNav></ProtectedRoute></AdminRouteBlocker>} />}
+          {FEATURE_PLANOS && <Route path="/planos/pedido/:reference" element={<AdminRouteBlocker><ProtectedRoute><RouteErrorBoundaryWithNav><OrderPage /></RouteErrorBoundaryWithNav></ProtectedRoute></AdminRouteBlocker>} />}
+          {FEATURE_PLANOS && <Route path="/planos/pedidos" element={<AdminRouteBlocker><ProtectedRoute><RouteErrorBoundaryWithNav><MyOrders /></RouteErrorBoundaryWithNav></ProtectedRoute></AdminRouteBlocker>} />}
+          {FEATURE_PLANOS && <Route path="/planos/empresa" element={<AdminRouteBlocker><ProtectedRoute><RouteErrorBoundaryWithNav><NewOrganization /></RouteErrorBoundaryWithNav></ProtectedRoute></AdminRouteBlocker>} />}
         </Routes>
         </Suspense>
+        </EntitlementsProvider>
         </AuthProvider>
       </Router>
     </ErrorBoundary>

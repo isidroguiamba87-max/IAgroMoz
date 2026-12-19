@@ -1,6 +1,16 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { isCacheableApiRequest } from './pwaCacheRules.js'
+
+function devProxy() {
+  const host = process.env.API_PROXY_HOST
+  return {
+    target: process.env.API_PROXY_TARGET || 'https://api.iagromoz.com',
+    changeOrigin: !host,
+    ...(host ? { headers: { host } } : {}),
+  }
+}
 
 export default defineConfig({
   plugins: [
@@ -44,7 +54,7 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/api\.iagromoz\.com\/api\/.*/i,
+            urlPattern: isCacheableApiRequest,
             handler: 'NetworkFirst',
             options: {
               cacheName: 'api-cache',
@@ -80,8 +90,10 @@ export default defineConfig({
     port: 3000,
     open: true,
     proxy: {
-      '/api': { target: 'https://api.iagromoz.com', changeOrigin: true },
-      '/media': { target: 'https://api.iagromoz.com', changeOrigin: true },
+      // API_PROXY_TARGET permite apontar o dev server para um backend de teste;
+      // API_PROXY_HOST força o cabeçalho Host (backend com ALLOWED_HOSTS restrito)
+      '/api': devProxy(),
+      '/media': devProxy(),
     },
   },
   test: {

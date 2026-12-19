@@ -15,6 +15,9 @@ const TIPS = [
   { icon: "bi-tree", text: "Adubação orgânica" },
 ]
 
+// O backend recusa mensagens maiores (cada pergunta custa uma chamada ao Gemini).
+const MAX_MESSAGE_LENGTH = 2000
+
 function ChatAI() {
   const navigate = useNavigate()
   const { isLoggedIn, requireAuth } = useAuth()
@@ -117,7 +120,17 @@ function ChatAI() {
       const res = await api.sendChatMessage(msg || "Analisando imagem...", sid, blob)
       const bot = Array.isArray(res) ? res.find(m => m.is_bot) : (res && res.is_bot !== undefined ? res : null)
       if (bot) setMessages(p => [...p, bot])
-    } catch (e) { console.error(e) }
+    } catch (e) {
+      console.error(e)
+      // Antes o erro ficava só na consola e a pergunta ficava sem resposta.
+      const detail = e?.data?.error || e?.data?.detail
+      setMessages(p => [...p, {
+        message_id: `erro-${Date.now()}`, is_bot: true, timestamp: new Date().toISOString(),
+        message: typeof detail === 'string' && detail
+          ? detail
+          : 'Não foi possível obter resposta agora. Tente novamente daqui a pouco.',
+      }])
+    }
     finally { setIsTyping(false) }
   }
 
@@ -226,6 +239,7 @@ function ChatAI() {
               </button>
               <textarea 
                 value={input} 
+                maxLength={MAX_MESSAGE_LENGTH}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); doSend() } }}
                 placeholder="Pergunta sobre agricultura..."

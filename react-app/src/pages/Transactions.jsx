@@ -58,7 +58,14 @@ function Transactions() {
     setTransactions(prev => prev.map(tx => tx.id === txId ? { ...tx, status: newStatus } : tx))
 
   const handleOpenChat = async (tx) => {
-    setChatLoading(true); setActionError('')
+    setActionError('')
+    // O backend já devolve o chat_id na transação: evita um GET extra.
+    if (tx.chat_id) {
+      setChatTarget(tx)
+      setChatId(tx.chat_id)
+      return
+    }
+    setChatLoading(true)
     try {
       const chat = await api.getReservationChat(tx.id)
       setChatTarget(tx)

@@ -273,7 +273,7 @@ function ProductDetail() {
         const flat = Object.values(errData).flat().join(' | ')
         if (flat.toLowerCase().includes('auto') || flat.toLowerCase().includes('próprio') || flat.toLowerCase().includes('yourself')) {
           msg = 'Não podes avaliar o teu próprio produto ou perfil.'
-        } else if (flat.toLowerCase().includes('duplic') || flat.toLowerCase().includes('already') || flat.toLowerCase().includes('once')) {
+        } else if (flat.toLowerCase().includes('duplic') || flat.toLowerCase().includes('already') || flat.toLowerCase().includes('já avaliou') || flat.toLowerCase().includes('once')) {
           msg = 'Já avaliaste este ' + (ratingType === 'produto' ? 'produto' : 'vendedor') + ' anteriormente.'
         } else if (flat.toLowerCase().includes('não encontrado') || flat.toLowerCase().includes('not found') || status === 404) {
           msg = 'Não foi possível encontrar o perfil para avaliar. Tente avaliar o produto diretamente.'
@@ -284,7 +284,7 @@ function ProductDetail() {
         msg = err?.message || 'Erro ao enviar avaliação.'
         if (msg.toLowerCase().includes('auto') || msg.toLowerCase().includes('próprio')) {
           msg = 'Não podes avaliar o teu próprio produto ou perfil.'
-        } else if (msg.toLowerCase().includes('duplic') || msg.toLowerCase().includes('already')) {
+        } else if (msg.toLowerCase().includes('duplic') || msg.toLowerCase().includes('already') || msg.toLowerCase().includes('já avaliou')) {
           msg = 'Já avaliaste este ' + (ratingType === 'produto' ? 'produto' : 'vendedor') + ' anteriormente.'
         } else if (msg.toLowerCase().includes('não encontrado') || msg.toLowerCase().includes('not found') || status === 404) {
           msg = 'Não foi possível encontrar o perfil para avaliar. Tente avaliar o produto diretamente.'

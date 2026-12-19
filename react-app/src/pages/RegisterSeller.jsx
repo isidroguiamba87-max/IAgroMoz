@@ -44,7 +44,9 @@ function RegisterSeller() {
     const phoneRe = /^\+?\d{8,15}$/
     if (!phoneRe.test(phoneNormalized)) return setError('Formato de contacto inválido. Ex: +258841234567')
 
-    const nuit = form.nuit.trim()
+    // NUIT obrigatório para empresa e cooperativa (o backend recusa sem ele).
+    const nuit = form.nuit.replace(/[\s.-]/g, '')
+    if (!nuit && ['COMPANY', 'COOPERATIVE'].includes(form.seller_type)) return setError('O NUIT é obrigatório para empresas e cooperativas.')
     if (nuit && !/^\d{9}$/.test(nuit)) return setError('NUIT inválido. Deve conter 9 dígitos numéricos.')
 
     setLoading(true)
@@ -139,7 +141,7 @@ function RegisterSeller() {
       </div>
 
       <FieldInput label="Nome da loja" value={form.store_name} onChange={f("store_name")} placeholder="Ex: Loja do Carlos" required icon="bi-shop" />
-      <FieldInput label="NUIT (opcional)" value={form.nuit} onChange={f("nuit")} placeholder="123456789" icon="bi-card-text" />
+      <FieldInput label={['COMPANY', 'COOPERATIVE'].includes(form.seller_type) ? "NUIT" : "NUIT (opcional)"} value={form.nuit} onChange={f("nuit")} placeholder="123456789" icon="bi-card-text" />
       <FieldInput label="Contacto (telefone)" value={form.contact} onChange={f("contact")} placeholder="+258 84 XXX XXXX" required icon="bi-telephone" />
       <FieldInput label="Endereço da loja" value={form.store_address} onChange={f("store_address")} placeholder="Ex: Av. Eduardo Mondlane, Maputo" required icon="bi-geo-alt" />
 

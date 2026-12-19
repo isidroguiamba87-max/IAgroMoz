@@ -7,7 +7,6 @@ import { normTx } from '../utils/normalizers'
 function SellerDashboardPurchases() {
   const navigate = useNavigate()
   const [transactions, setTransactions] = useState([])
-  const [payments, setPayments] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -16,12 +15,10 @@ function SellerDashboardPurchases() {
       setLoading(true)
       setError('')
       try {
-        const [txData, pyData] = await Promise.all([api.getTransactions({ role: 'buyer' }), api.getPayments().catch(() => [])])
+        const txData = await api.getTransactions({ role: 'buyer' })
         const list = Array.isArray(txData) ? txData : txData.results || []
-        const pyList = Array.isArray(pyData) ? pyData : pyData.results || []
         const normalized = list.map(normTx)
         setTransactions(normalized)
-        setPayments(pyList)
       } catch (err) {
         setError('Não foi possível carregar as compras.')
       } finally {
@@ -30,8 +27,6 @@ function SellerDashboardPurchases() {
     }
     load()
   }, [])
-
-  const getPayment = (tx) => payments.find(p => String(p.transaction || p.transaction_id) === String(tx.id))
 
   if (loading) {
     return <div className="rounded-3xl bg-white border border-gray-100 shadow-sm p-6">Carregando compras...</div>
@@ -62,9 +57,6 @@ function SellerDashboardPurchases() {
               onConfirm={() => {}}
               onConclude={() => {}}
               onCancelRequest={() => {}}
-              onPay={() => {}}
-              payment={getPayment(tx)}
-              onVerifyPayment={() => {}}
               onViewDetails={(txId) => navigate(`/transactions/${txId}`)}
             />
           ))}

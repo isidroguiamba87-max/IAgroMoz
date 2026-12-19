@@ -14,6 +14,8 @@ import { getConnections, addConnection, removeConnection, isConnected } from '..
 import { getUserCache, genderLabel, roleLabel, setUserCache } from '../utils/userCache'
 import { resolveMediaUrl, resolveProductPhoto } from '../utils/normalizers'
 import { getDashboardPath } from '../utils/dashboardPaths'
+import { useEntitlements } from '../context/EntitlementsContext'
+import { formatDate } from '../utils/billing'
 
 // Comprime imagem no cliente antes do upload para evitar 413
 function compressImage(file, maxWidth = 1024, quality = 0.82) {
@@ -39,6 +41,7 @@ function compressImage(file, maxWidth = 1024, quality = 0.82) {
 }
 
 function Profile() {
+  const billing = useEntitlements()
   const { id } = useParams()
   const navigate = useNavigate()
 
@@ -243,7 +246,9 @@ function Profile() {
     if (!sellerUpgradeForm.store_name.trim()) return setSellerUpgradeError('O nome da loja é obrigatório.')
     if (!/^\+?\d{8,15}$/.test(phone)) return setSellerUpgradeError('Formato de contacto inválido. Ex: +258841234567')
     if (!sellerUpgradeForm.store_address.trim()) return setSellerUpgradeError('O endereço da loja é obrigatório.')
-    const nuit = sellerUpgradeForm.nuit.trim()
+    // NUIT obrigatório para empresa e cooperativa (o backend recusa sem ele).
+    const nuit = sellerUpgradeForm.nuit.replace(/[\s.-]/g, '')
+    if (!nuit && ['COMPANY', 'COOPERATIVE'].includes(sellerUpgradeForm.seller_type)) return setSellerUpgradeError('O NUIT é obrigatório para empresas e cooperativas.')
     if (nuit && !/^\d{9}$/.test(nuit)) return setSellerUpgradeError('NUIT inválido. Deve conter 9 dígitos numéricos.')
     setSellerUpgradeLoading(true)
     try {
@@ -922,6 +927,30 @@ function Profile() {
             <div className="space-y-3">
               <h2 className="font-bold text-gray-800 text-base px-1">Definições</h2>
 
+              {/* Plano e pagamentos — só com a funcionalidade ligada no build e no servidor */}
+              {billing.enabled && (
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-100">
+                  <button
+                    onClick={() => navigate('/planos')}
+                    className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-gray-50 rounded-2xl transition-colors">
+                    <div className="w-9 h-9 rounded-xl bg-amber-50 flex items-center justify-center flex-shrink-0">
+                      <i className="bi bi-stars text-amber-600 text-lg"></i>
+                    </div>
+                    <div className="flex-1 text-left">
+                      <p className="font-semibold text-gray-800 text-sm">
+                        Plano {billing.subscription?.status === 'ACTIVE' ? billing.subscription.plan_name : 'Básico'}
+                      </p>
+                      <p className="text-xs text-gray-400">
+                        {billing.subscription?.status === 'ACTIVE'
+                          ? `Activo até ${formatDate(billing.subscription.current_period_end)}`
+                          : 'Ver planos, pagamentos e os meus pedidos'}
+                      </p>
+                    </div>
+                    <i className="bi bi-chevron-right text-gray-400 text-sm"></i>
+                  </button>
+                </div>
+              )}
+
               {/* Informações */}
               <div className="bg-white rounded-2xl shadow-sm border border-gray-100">
                 <button
@@ -1144,7 +1173,7 @@ function Profile() {
                   </div>
                   <FieldInput label="Nome da loja" value={sellerUpgradeForm.store_name} onChange={e => setSellerUpgradeForm(p => ({ ...p, store_name: e.target.value }))}
                     placeholder="Ex: Loja da Maria" required icon="bi-shop" />
-                  <FieldInput label="NUIT (opcional)" value={sellerUpgradeForm.nuit} onChange={e => setSellerUpgradeForm(p => ({ ...p, nuit: e.target.value }))}
+                  <FieldInput label={['COMPANY', 'COOPERATIVE'].includes(sellerUpgradeForm.seller_type) ? "NUIT" : "NUIT (opcional)"} value={sellerUpgradeForm.nuit} onChange={e => setSellerUpgradeForm(p => ({ ...p, nuit: e.target.value }))}
                     placeholder="9 dígitos" icon="bi-card-text" />
                   <FieldInput label="Contacto" value={sellerUpgradeForm.contact} onChange={e => setSellerUpgradeForm(p => ({ ...p, contact: e.target.value }))}
                     placeholder="Ex: +258841234567" required icon="bi-telephone" />
