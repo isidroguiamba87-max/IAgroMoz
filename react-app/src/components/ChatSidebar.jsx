@@ -22,7 +22,7 @@ function ChatSidebar() {
     { path: '/techniques',  icon: 'bi-lightbulb-fill', label: 'Técnicas',  roles: ['user', 'admin'] },
     { path: '/chat',        icon: 'bi-robot',          label: 'Chat IA',   roles: ['user', 'admin'] },
     { path: '/profile',     icon: 'bi-person-circle',  label: 'Perfil',    roles: ['user', 'seller', 'admin'] },
-    { path: '/dashboard',   icon: 'bi-graph-up',       label: 'Dashboard', roles: ['admin'] },
+    { path: '/admin/overview',   icon: 'bi-graph-up',       label: 'Dashboard', roles: ['admin'] },
   ]
 
   const visibleItems = navItems.filter(item => item.roles.includes(userRole))

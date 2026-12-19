@@ -20,7 +20,6 @@ const SELLER_ALLOWED_ROUTES = [
   '/technique',
   '/create-product',
   '/product',  // detalhe e gestão de produtos (/product/:id e /product/:id/units)
-  '/dashboard', // vendedor/produtor tem acesso ao dashboard
   '/planos',    // planos e pagamentos (só existe com VITE_FEATURE_PLANOS)
 ]
 

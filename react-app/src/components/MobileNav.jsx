@@ -58,7 +58,7 @@ function MobileNav() {
     { path: '/feed',         icon: 'bi-house-fill',     label: 'Início',        roles: ['user', 'admin', 'guest'] },
     { path: '/chat',         icon: 'bi-robot',          label: 'IA',            roles: ['user', 'admin'] },
     { path: '/marketplace',  icon: 'bi-shop-window',    label: 'Mercado',       roles: ['user', 'admin'] },
-    { path: '/dashboard',    icon: 'bi-graph-up',       label: 'Admin',         roles: ['admin'] },
+    { path: '/admin/overview',    icon: 'bi-graph-up',       label: 'Admin',         roles: ['admin'] },
   ]
 
   const isSeller = userRole === 'seller'

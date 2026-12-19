@@ -5,7 +5,7 @@ function AdminRouteBlocker({ children }) {
   const location = useLocation()
   const pathname = location.pathname.toLowerCase()
 
-  if (userRole === 'admin' && !pathname.startsWith('/admin') && pathname !== '/dashboard') {
+  if (userRole === 'admin' && !pathname.startsWith('/admin')) {
     return <Navigate to="/admin/overview" replace />
   }
 
