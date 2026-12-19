@@ -1027,34 +1027,13 @@ class APIService {
 
   // ─── Upgrade para Produtor ───────────────────────────────────────────────────
 
-  // POST /users/upgrade-to-producer/  { contact, farm_address }
-  requestUpgradeToProducer(contact, farmAddress) {
-    return this.post('/users/upgrade-to-producer/', { contact, farm_address: farmAddress })
-  }
-
-  // GET /users/upgrade-to-producer/status/
-  async getUpgradeStatus() {
-    try {
-      return await this.get('/users/upgrade-to-producer/status/')
-    } catch (err) {
-      if (err?.status === 404) {
-        return null
-      }
-      throw err
-    }
-  }
-
   // POST /users/upgrade-role/  — muda o papel do próprio utilizador NORMAL,
-  // sem aprovação de admin (diferente do fluxo antigo de pedido/estado acima).
+  // sem aprovação de admin. É o único caminho usado pela app (Perfil, Mercado
+  // e Técnicas); o antigo pedido /users/upgrade-to-producer/ já não é usado.
   // Produtor:  { role: 'PRODUCER', contact, farm_address }
   // Vendedor:  { role: 'SELLER', seller_type, store_name, contact, store_address, nuit }
   upgradeRole(payload) {
     return this.post('/users/upgrade-role/', payload)
-  }
-
-  // Compatibilidade — getMySellerRequest
-  getMySellerRequest() {
-    return this.getUpgradeStatus()
   }
 
   // ─── Admin Dashboard ─────────────────────────────────────────────────────────

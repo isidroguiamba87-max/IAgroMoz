@@ -10,6 +10,7 @@ import { normProduct as norm, extractApiErrorMessage, resolveMediaUrl } from "..
 import { getDashboardPath } from "../utils/dashboardPaths"
 import { loadDistrictMap, districtLabel } from "../utils/districtCache"
 import { useAuth } from "../context/AuthContext"
+import BecomeProducerModal from "../components/BecomeProducerModal"
 
 // ─── Categorias e subcategorias conforme GET /api/enums/ ─────────────────────
 const CATEGORIES = [
@@ -38,100 +39,6 @@ const CATEGORIES = [
     ]
   },
 ]
-
-// ─── Modal de pedido de upgrade para produtor ─────────────────────────────────
-// POST /api/users/upgrade-to-producer/  { contact, farm_address }
-function UpgradeModal({ onClose, existingRequest }) {
-  const [contact, setContact] = useState("")
-  const [farmAddress, setFarmAddress] = useState("")
-  const [loading, setLoading] = useState(false)
-  const [success, setSuccess] = useState(false)
-  const [error, setError] = useState("")
-
-  if (existingRequest?.status === "PENDING") {
-    return (
-      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 px-4">
-        <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full text-center">
-          <div className="w-14 h-14 rounded-full bg-blue-100 flex items-center justify-center mx-auto mb-3">
-            <i className="bi bi-hourglass-split text-blue-600 text-2xl"></i>
-          </div>
-          <h3 className="text-lg font-bold text-gray-800 mb-2">Pedido Pendente</h3>
-          <p className="text-gray-600 text-sm mb-5">Já enviaste um pedido de upgrade. Aguarda a aprovação do administrador.</p>
-          <button onClick={onClose} className="w-full btn-primary text-white py-2.5 rounded-xl font-semibold text-sm">Fechar</button>
-        </div>
-      </div>
-    )
-  }
-
-  if (success) {
-    return (
-      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 px-4">
-        <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full text-center">
-          <div className="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-3">
-            <i className="bi bi-check-circle text-green-600 text-2xl"></i>
-          </div>
-          <h3 className="text-lg font-bold text-gray-800 mb-2">Pedido Enviado</h3>
-          <p className="text-gray-600 text-sm mb-5">O teu pedido foi enviado ao administrador. Aguarda a aprovação.</p>
-          <button onClick={onClose} className="w-full btn-primary text-white py-2.5 rounded-xl font-semibold text-sm">Fechar</button>
-        </div>
-      </div>
-    )
-  }
-
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    setLoading(true); setError("")
-    try {
-      await api.requestUpgradeToProducer(contact, farmAddress)
-      setSuccess(true)
-    } catch (err) {
-      const msg = err?.data
-        ? Object.entries(err.data).map(([k, v]) => `${Array.isArray(v) ? v.join(", ") : v}`).join(" | ")
-        : "Erro ao enviar pedido."
-      setError(msg)
-    } finally { setLoading(false) }
-  }
-
-  return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 px-4">
-      <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h3 className="text-lg font-bold text-gray-800">Solicitar Acesso de Produtor</h3>
-            <p className="text-xs text-gray-500">Para publicar produtos no marketplace</p>
-          </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600"><i className="bi bi-x-lg text-xl"></i></button>
-        </div>
-        <div className="bg-yellow-50 border border-yellow-200 rounded-xl px-3 py-2 mb-4 flex items-start gap-2">
-          <i className="bi bi-info-circle text-yellow-600 mt-0.5"></i>
-          <p className="text-yellow-700 text-xs">Apenas produtores e vendedores autorizados pelo admin podem publicar produtos.</p>
-        </div>
-        {error && <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-xl mb-3 text-sm">{error}</div>}
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <div>
-            <label className="block text-gray-700 font-medium mb-1 text-sm">Contacto (telefone) *</label>
-            <input type="text" value={contact} onChange={e => setContact(e.target.value)}
-              className="form-input w-full px-3 py-2.5 rounded-xl text-sm" placeholder="+258 84 XXX XXXX" required />
-          </div>
-          <div>
-            <label className="block text-gray-700 font-medium mb-1 text-sm">Endereço da exploração *</label>
-            <textarea value={farmAddress} onChange={e => setFarmAddress(e.target.value)}
-              className="form-input w-full px-3 py-2.5 rounded-xl text-sm resize-none" rows={3}
-              placeholder="Ex: Bairro Central, Manica..." required />
-          </div>
-          <div className="flex gap-3 pt-1">
-            <button type="button" onClick={onClose}
-              className="flex-1 py-2.5 rounded-xl border-2 border-gray-200 text-gray-700 font-semibold text-sm hover:bg-gray-50">Cancelar</button>
-            <button type="submit" disabled={loading}
-              className="flex-1 py-2.5 rounded-xl btn-primary text-white font-semibold text-sm disabled:opacity-50">
-              {loading ? "A enviar..." : "Enviar"}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  )
-}
 
 // ─── Modal de apagar produto ──────────────────────────────────────────────────
 function DeleteModal({ product, onConfirm, onCancel, loading }) {
@@ -403,7 +310,6 @@ function Marketplace() {
     return () => clearTimeout(t)
   }, [search])
   const [showUpgradeModal, setShowUpgradeModal] = useState(false)
-  const [existingRequest, setExistingRequest] = useState(null)
   const [checkingStatus, setCheckingStatus] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleteLoading, setDeleteLoading] = useState(false)
@@ -435,17 +341,8 @@ function Marketplace() {
     }
     const params = new URLSearchParams(window.location.search)
     if (params.get("anunciar") === "1" && token) {
-      ;(async () => {
-        try {
-          const req = await api.getUpgradeStatus()
-          setExistingRequest(req)
-        } catch (err) {
-          console.warn('getUpgradeStatus:', err)
-        } finally {
-          setShowUpgradeModal(true)
-          window.history.replaceState({}, '', '/marketplace')
-        }
-      })()
+      setShowUpgradeModal(true)
+      window.history.replaceState({}, '', '/marketplace')
     }
   }, [])
 
@@ -512,11 +409,7 @@ function Marketplace() {
       const { allowed } = await api.checkPublishPermission()
       if (allowed) { navigate("/create-product"); return }
     } catch (_) {}
-    try {
-      const req = await api.getUpgradeStatus()
-      setExistingRequest(req)
-    } catch (_) { setExistingRequest(null) }
-    finally { setCheckingStatus(false) }
+    setCheckingStatus(false)
     setShowUpgradeModal(true)
   }
 
@@ -617,7 +510,7 @@ function Marketplace() {
       <DesktopSidebar />
       <div className="flex-1 min-w-0 flex flex-col">
         {showUpgradeModal && (
-          <UpgradeModal onClose={() => setShowUpgradeModal(false)} existingRequest={existingRequest} />
+          <BecomeProducerModal onClose={() => setShowUpgradeModal(false)} reason="publicar produtos no mercado" redirectTo="/create-product" />
         )}
         {deleteTarget && (
           <DeleteModal product={deleteTarget} onConfirm={handleDelete} onCancel={() => setDeleteTarget(null)} loading={deleteLoading} />

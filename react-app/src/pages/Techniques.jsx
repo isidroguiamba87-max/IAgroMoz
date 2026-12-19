@@ -7,112 +7,7 @@ import api from '../services/api'
 import { API_MEDIA } from '../config/api'
 import { extractApiErrorMessage } from '../utils/normalizers'
 import { useAuth } from '../context/AuthContext'
-
-// Formulário de pedido de autorização (igual ao do Marketplace)
-function SellerRequestForm({ onClose, existingRequest }) {
-  const [contacto, setContacto] = useState('')
-  const [mensagem, setMensagem] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [success, setSuccess] = useState(false)
-  const [error, setError] = useState('')
-
-  if (existingRequest && existingRequest.status === 'PENDENTE') {
-    return (
-      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 px-4">
-        <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full text-center">
-          <div className="w-14 h-14 rounded-full bg-blue-100 flex items-center justify-center mx-auto mb-3">
-            <i className="bi bi-hourglass-split text-blue-600 text-2xl"></i>
-          </div>
-          <h3 className="text-lg font-bold text-gray-800 mb-2">Solicitação Pendente</h3>
-          <p className="text-gray-600 text-sm mb-5">
-            Já enviaste uma solicitação. Aguarda a aprovação do administrador antes de submeter novamente.
-          </p>
-          <button onClick={onClose} className="w-full btn-primary text-white py-2.5 rounded-xl font-semibold text-sm">
-            Fechar
-          </button>
-        </div>
-      </div>
-    )
-  }
-
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    setLoading(true)
-    setError('')
-    try {
-      await api.requestUpgradeToProducer(contacto, mensagem)
-      setSuccess(true)
-    } catch (err) {
-      const msg = err?.data
-        ? Object.entries(err.data).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v}`).join(' | ')
-        : 'Erro ao enviar solicitação.'
-      setError(msg)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  if (success) {
-    return (
-      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 px-4">
-        <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full text-center">
-          <div className="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-3">
-            <i className="bi bi-check-circle text-green-600 text-2xl"></i>
-          </div>
-          <h3 className="text-lg font-bold text-gray-800 mb-2">Solicitação Enviada</h3>
-          <p className="text-gray-600 text-sm mb-5">A tua solicitação foi enviada ao administrador. Aguarda a aprovação.</p>
-          <button onClick={onClose} className="w-full btn-primary text-white py-2.5 rounded-xl font-semibold text-sm">
-            Fechar
-          </button>
-        </div>
-      </div>
-    )
-  }
-
-  return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 px-4">
-      <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h3 className="text-lg font-bold text-gray-800">Solicitar Autorização</h3>
-            <p className="text-xs text-gray-500">Para publicar técnicas agrícolas</p>
-          </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
-            <i className="bi bi-x-lg text-xl"></i>
-          </button>
-        </div>
-        <div className="bg-yellow-50 border border-yellow-200 rounded-xl px-3 py-2 mb-4 flex items-start gap-2">
-          <i className="bi bi-info-circle text-yellow-600 mt-0.5"></i>
-          <p className="text-yellow-700 text-xs">Apenas agricultores e vendedores autorizados pelo admin podem publicar técnicas.</p>
-        </div>
-        {error && <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-xl mb-3 text-sm">{error}</div>}
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <div>
-            <label className="block text-gray-700 font-medium mb-1 text-sm">Contacto (telefone) *</label>
-            <input type="text" value={contacto} onChange={e => setContacto(e.target.value)}
-              className="form-input w-full px-3 py-2.5 rounded-xl text-sm" placeholder="+258 84 XXX XXXX" required />
-          </div>
-          <div>
-            <label className="block text-gray-700 font-medium mb-1 text-sm">Mensagem *</label>
-            <textarea value={mensagem} onChange={e => setMensagem(e.target.value)}
-              className="form-input w-full px-3 py-2.5 rounded-xl text-sm resize-none" rows={3}
-              placeholder="Descreve a tua experiência agrícola..." required />
-          </div>
-          <div className="flex gap-3 pt-1">
-            <button type="button" onClick={onClose}
-              className="flex-1 py-2.5 rounded-xl border-2 border-gray-200 text-gray-700 font-semibold text-sm hover:bg-gray-50">
-              Cancelar
-            </button>
-            <button type="submit" disabled={loading}
-              className="flex-1 py-2.5 rounded-xl btn-primary text-white font-semibold text-sm disabled:opacity-50">
-              {loading ? 'A enviar...' : 'Enviar'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  )
-}
+import BecomeProducerModal from '../components/BecomeProducerModal'
 
 function CreateTechniqueModal({ onClose, onCreated }) {
   const [form, setForm] = useState({ titulo: '', descricao: '' })
@@ -390,7 +285,6 @@ function Techniques() {
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [showAuthModal, setShowAuthModal] = useState(false)
   const [showSellerRequestModal, setShowSellerRequestModal] = useState(false)
-  const [existingRequest, setExistingRequest] = useState(null)
   const [checkingAuth, setCheckingAuth] = useState(false)
   const [editTarget, setEditTarget] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
@@ -475,10 +369,6 @@ function Techniques() {
     // Apenas produtor e admin podem publicar técnicas
     if (userRole !== 'producer' && userRole !== 'admin' && userRole !== 'seller') {
       setShowSellerRequestModal(true)
-      try {
-        const req = await api.getMySellerRequest()
-        setExistingRequest(req)
-      } catch (_) {}
       return
     }
     setShowCreateModal(true)
@@ -535,9 +425,10 @@ function Techniques() {
         </div>
       )}
       {showSellerRequestModal && (
-        <SellerRequestForm
+        <BecomeProducerModal
           onClose={() => setShowSellerRequestModal(false)}
-          existingRequest={existingRequest}
+          reason="publicar técnicas agrícolas"
+          redirectTo="/techniques"
         />
       )}
       {showCreateModal && (
