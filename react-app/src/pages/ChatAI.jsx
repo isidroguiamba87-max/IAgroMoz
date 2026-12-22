@@ -9,6 +9,7 @@ import api from "../services/api"
 import { useAuth } from "../context/AuthContext"
 import { compressImage } from "../utils/compressImage"
 import { resolveMediaUrl } from "../utils/normalizers"
+import { getPosition, isWeatherQuestion } from "../utils/geolocation"
 
 const TIPS = [
   { icon: "bi-flower1", text: "Como plantar milho?" },
@@ -17,7 +18,7 @@ const TIPS = [
   { icon: "bi-tree", text: "Adubação orgânica" },
 ]
 
-// O backend recusa mensagens maiores (cada pergunta custa uma chamada ao Gemini).
+// O backend recusa mensagens maiores (cada pergunta custa uma chamada à IA).
 const MAX_MESSAGE_LENGTH = 2000
 // Com foto, o texto é uma descrição curta do que o agricultor vê.
 const MAX_NOTE_LENGTH = 500
@@ -39,6 +40,14 @@ function quotaText(q) {
     return `Já usou os diagnósticos por foto disponíveis. Pode voltar a enviar fotos ${whenText(q.available_at)}. Até lá pode perguntar por texto.`
   }
   return `Diagnósticos por foto: restam ${q.remaining} · até ${q.period.limit} a cada ${q.period_hours} h, ${q.day.limit} por dia`
+}
+
+// Perguntas de texto: só aparece quando faltam poucas ou acabaram.
+function textQuotaText(q) {
+  if (q.remaining === 0) {
+    return `Já usou as perguntas disponíveis. Pode voltar a perguntar ${whenText(q.available_at)}.`
+  }
+  return `Restam ${q.remaining} perguntas · até ${q.period.limit} a cada ${q.period_hours} h, ${q.day.limit} por dia`
 }
 
 function ChatAI() {
@@ -73,6 +82,16 @@ function ChatAI() {
   const [selectedFile, setSelectedFile] = useState(null)
   // Limites de diagnóstico por foto: { remaining, period, day, available_at, unlimited }
   const [quota, setQuota] = useState(null)
+  // Limites das perguntas de texto (mesmo formato).
+  const [textQuota, setTextQuota] = useState(null)
+  // Localização do telemóvel para o tempo real: { lat, lon } ou null.
+  // geoMode: 'ask' (ainda não decidiu), 'on', 'district' (preferiu o distrito), 'denied'.
+  // Só vive nesta página: não fica guardada no telemóvel nem no perfil.
+  const [geo, setGeo] = useState(null)
+  const [geoMode, setGeoMode] = useState('ask')
+  const [geoBusy, setGeoBusy] = useState(false)
+  // Pergunta sobre o tempo à espera de a pessoa escolher localização ou distrito.
+  const [pendingWeather, setPendingWeather] = useState(null)
   const [loading, setLoading] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
   const fileInputRef = useRef(null)
@@ -85,9 +104,42 @@ function ChatAI() {
   useEffect(() => { if (isLoggedIn) { loadSessions(); loadQuota() } }, [isLoggedIn])
 
   const loadQuota = async () => {
-    try { setQuota(await api.getPhotoDiagnosisQuota()) } catch (_) { setQuota(null) }
+    try {
+      const q = await api.getChatQuota()
+      setQuota(q?.photo || null)
+      setTextQuota(q?.text || null)
+    } catch (_) { setQuota(null); setTextQuota(null) }
   }
   const noDiagnosesLeft = !!quota && !quota.unlimited && quota.remaining === 0
+  const noQuestionsLeft = !!textQuota && !textQuota.unlimited && textQuota.remaining === 0
+  const showTextQuota = !!textQuota && !textQuota.unlimited && textQuota.remaining <= 5
+
+  // Pede a localização ao telemóvel. Devolve { lat, lon } ou null.
+  const requestLocation = async () => {
+    setGeoBusy(true)
+    try {
+      const pos = await getPosition()
+      setGeo(pos); setGeoMode('on')
+      return pos
+    } catch (e) {
+      setGeo(null); setGeoMode(e?.code === 'denied' ? 'denied' : 'district')
+      return null
+    } finally { setGeoBusy(false) }
+  }
+
+  const toggleLocation = async () => {
+    if (geo) { setGeo(null); setGeoMode('district'); return }
+    await requestLocation()
+  }
+
+  const answerWeatherCard = async (useLocation) => {
+    const text = pendingWeather
+    setPendingWeather(null)
+    let pos = null
+    if (useLocation) pos = await requestLocation()
+    else setGeoMode('district')
+    doSend(text, { location: pos, skipGeoAsk: true })
+  }
 
   // Quando o período acaba, volta a pedir os limites (a câmara reativa sozinha).
   useEffect(() => {
@@ -129,10 +181,18 @@ function ChatAI() {
     } catch (e) { console.error(e) }
   }
 
-  const doSend = async (text) => {
+  const doSend = async (text, { location, skipGeoAsk = false } = {}) => {
     if (!requireAuth(() => doSend(text), 'Entra na tua conta para enviar mensagens ao assistente.')) return
     const msg = text || input
     if (!msg.trim() && !selectedImage) return
+    if (!selectedFile && noQuestionsLeft) return
+    // Pergunta sobre o tempo sem localização: primeiro pergunta se pode usá-la.
+    if (!selectedFile && !skipGeoAsk && !geo && geoMode === 'ask' && isWeatherQuestion(msg)) {
+      setPendingWeather(msg)
+      setInput("")
+      return
+    }
+    const coords = location !== undefined ? location : geo
     let sid = currentSession
     if (!sid) {
       try {
@@ -170,12 +230,13 @@ function ChatAI() {
         } else if (bot) setMessages(p => [...p, bot])
         if (res?.quota) setQuota(res.quota)
       } else {
-        const res = await api.sendChatMessage(msg, sid)
+        const res = await api.sendChatMessage(msg, sid, coords)
         const bot = Array.isArray(res) ? res.find(m => m.is_bot) : (res && res.is_bot !== undefined ? res : null)
         if (bot) setMessages(p => [...p, bot])
+        loadQuota()
       }
     } catch (e) {
-      if (e?.data?.quota) setQuota(e.data.quota)
+      if (e?.data?.quota) (file ? setQuota : setTextQuota)(e.data.quota)
       console.error(e)
       // Antes o erro ficava só na consola e a pergunta ficava sem resposta.
       const detail = e?.data?.error || e?.data?.detail
@@ -299,6 +360,37 @@ function ChatAI() {
                 <p className="text-xs text-gray-500">Diga o que vê (opcional) e envie para o diagnóstico.</p>
               </div>
             )}
+            {pendingWeather && (
+              <div className="mb-2 rounded-2xl border border-green-200 bg-green-50 p-3" role="dialog" aria-label="Localização para o tempo">
+                <p className="text-sm text-gray-800 mb-2">
+                  <i className="bi bi-geo-alt-fill text-green-600 mr-1"></i>
+                  Para responder com o tempo exato da sua machamba, permita a localização.
+                </p>
+                <p className="text-xs text-gray-500 mb-2 italic truncate">«{pendingWeather}»</p>
+                <div className="flex flex-wrap gap-2">
+                  <button onClick={() => answerWeatherCard(true)} disabled={geoBusy}
+                    className="btn-primary text-white text-sm font-semibold px-4 py-2 rounded-xl disabled:opacity-60">
+                    {geoBusy ? 'A obter a localização…' : 'Usar a minha localização'}
+                  </button>
+                  <button onClick={() => answerWeatherCard(false)} disabled={geoBusy}
+                    className="text-sm font-semibold px-4 py-2 rounded-xl border border-gray-300 bg-white text-gray-700">
+                    Usar o meu distrito
+                  </button>
+                </div>
+              </div>
+            )}
+            {geoMode === 'denied' && !geo && (
+              <p className="text-xs mb-1.5 px-1 text-amber-700">
+                <i className="bi bi-geo-alt mr-1"></i>
+                A localização está bloqueada no navegador. Para o tempo exato, autorize-a nas definições do site.
+              </p>
+            )}
+            {isLoggedIn && showTextQuota && (
+              <p className={`text-xs mb-1 px-1 ${noQuestionsLeft ? 'text-amber-700' : 'text-gray-500'}`}>
+                <i className="bi bi-chat-dots mr-1"></i>
+                {textQuotaText(textQuota)}
+              </p>
+            )}
             {isLoggedIn && quota && (
               <p className={`text-xs mb-1.5 px-1 ${noDiagnosesLeft ? 'text-amber-700' : 'text-gray-500'}`}>
                 <i className="bi bi-camera mr-1"></i>
@@ -312,6 +404,12 @@ function ChatAI() {
                 className="tap w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-600 hover:bg-green-200 flex-shrink-0 mb-0.5 disabled:opacity-40">
                 <i className="bi bi-camera text-sm"></i>
               </button>
+              <button onClick={toggleLocation} disabled={geoBusy}
+                aria-label="Usar a minha localização" aria-pressed={!!geo}
+                title={geo ? 'Localização ativa (toque para desligar)' : 'Usar a minha localização'}
+                className={`tap w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mb-0.5 disabled:opacity-40 ${geo ? 'bg-green-600 text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'}`}>
+                <i className={`bi ${geo ? 'bi-geo-alt-fill' : 'bi-geo-alt'} text-sm`}></i>
+              </button>
               <textarea 
                 value={input} 
                 maxLength={selectedFile ? MAX_NOTE_LENGTH : MAX_MESSAGE_LENGTH}
@@ -324,7 +422,7 @@ function ChatAI() {
               />
               <button 
                 onClick={() => doSend()} 
-                disabled={!input.trim() && !selectedImage}
+                disabled={(!input.trim() && !selectedImage) || (!selectedImage && noQuestionsLeft)}
                 className="w-9 h-9 rounded-full btn-primary text-white flex items-center justify-center flex-shrink-0 mb-0.5 disabled:opacity-40"
               >
                 <i className="bi bi-arrow-up-short text-xl"></i>
