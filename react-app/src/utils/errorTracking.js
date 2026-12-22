@@ -1,11 +1,11 @@
-// Error tracking centralizado — funciona sem serviço externo.
-// Para integrar Sentry: substituir os comentários "TODO: Sentry" pelos calls equivalentes.
-//
-//   import * as Sentry from '@sentry/react'
-//   Sentry.init({ dsn: '...' })
-//   Em captureError: Sentry.captureException(error, { extra: context })
+// Error tracking centralizado.
+// Com VITE_SENTRY_DSN definido, os erros vão também para o Sentry. O SDK só é
+// descarregado nesse caso (import dinâmico): sem DSN, a app não fica maior.
+// Nunca se envia email, nome ou telefone: só o id e o perfil.
 
 const isDev = import.meta.env.DEV
+const SENTRY_DSN = import.meta.env.VITE_SENTRY_DSN
+let sentry = null
 
 function getSessionContext() {
   return {
@@ -24,8 +24,8 @@ export function captureError(error, context = {}) {
     return
   }
 
-  // TODO: Sentry — Sentry.captureException(error, { extra: ctx })
-  // Por agora: log estruturado no console (visível em painéis como Vercel Logs)
+  if (sentry) sentry.captureException(error, { extra: ctx })
+  // Log estruturado no console (visível em painéis como Vercel Logs)
   console.error(JSON.stringify({
     message: error?.message || String(error),
     stack:   error?.stack?.split('\n').slice(0, 5).join(' | '),
@@ -41,14 +41,33 @@ export function captureMessage(message, level = 'info', context = {}) {
     return
   }
 
-  // TODO: Sentry — Sentry.captureMessage(message, { level, extra: ctx })
+  if (sentry) sentry.captureMessage(message, { level, extra: ctx })
   if (level === 'error' || level === 'warning') {
     console.warn(JSON.stringify({ message, level, ...ctx }))
   }
 }
 
+async function initSentry() {
+  if (!SENTRY_DSN || isDev) return
+  try {
+    const Sentry = await import('@sentry/react')
+    Sentry.init({
+      dsn: SENTRY_DSN,
+      environment: import.meta.env.VITE_SENTRY_ENVIRONMENT || 'production',
+      sendDefaultPii: false,
+      tracesSampleRate: 0,
+      // Os handlers globais abaixo já tratam os erros não capturados.
+      integrations: (defaults) => defaults.filter(i => i.name !== 'GlobalHandlers'),
+    })
+    sentry = Sentry
+  } catch (_) {
+    // Sem rede para descarregar o SDK: fica só o log na consola.
+  }
+}
+
 // Regista handlers globais para erros não capturados
 export function initErrorTracking() {
+  initSentry()
   window.addEventListener('error', (event) => {
     captureError(event.error || new Error(event.message), {
       source:  event.filename,
