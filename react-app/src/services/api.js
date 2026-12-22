@@ -1152,10 +1152,18 @@ class APIService {
     return this.get('/chat/messages/', { session_id: sessionId });
   }
 
-  sendChatMessage(message, sessionId = null) {
+  // location = { lat, lon } (já arredondados) só se a pessoa autorizou a
+  // localização: serve para o tempo real dessa pergunta e não é gravada.
+  sendChatMessage(message, sessionId = null, location = null) {
     const data = { message };
     if (sessionId) data.session_id = sessionId;
+    if (location) { data.lat = location.lat; data.lon = location.lon; }
     return this.post('/chat/messages/', data);
+  }
+
+  // GET /chat/quota/ → { text: limites das perguntas, photo: limites das fotos }
+  getChatQuota() {
+    return this.get('/chat/quota/');
   }
 
   // ─── Diagnóstico por foto (Chat IA) ──────────────────────────────────────────
